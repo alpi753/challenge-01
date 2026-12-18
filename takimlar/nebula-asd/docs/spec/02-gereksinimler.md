@@ -19,10 +19,11 @@ Durum: ☐ açık, ◐ sürüyor, ☑ doğrulandı.
 
 | Kimlik | Gereksinim | Kabul ölçütü | Öncelik | Durum |
 |---|---|---|---|---|
-| G-10 | IMU akışı O1'e ulaşır ve kaydedilir | ≥ 1.66 kHz (hedef 3.33 kHz) ivme+jiroskop, paket kaybı < %1, sıra no + zaman damgası | MVP | ☐ |
+| G-10 | IMU akışı O1'e ulaşır ve kaydedilir | Uçuşta 1.66 kHz ivme+jiroskop (K-10); 60 sn kayıtta örnek kaybı < %1 (`alici.py` özeti); örnek no + zaman damgası | MVP | ◐ tezgahta 3.33 kHz kayıpsız doğrulandı; uçuşta 1.66 kHz bekleniyor |
 | G-11 | PWM komutları akışta | Her pakette 4 motor PWM değeri | MVP | ☐ |
 | G-12 | Her kayıt etiket dosyasıyla | `kayit_xxx.json`: motor, arıza türü, düzenek (stand/uçuş), tarih | MVP | ☐ |
-| G-13 | Kontrol döngüsü bozulmaz | Akış açıkken 1 kHz rate döngüsü jitter'ı ölçüldü (SystemView) | Final | ☐ |
+| G-14 | Veri seti uçuştan | Eğitim ve test verisi havada uçan drone'un IMU'sundan (model uçuşta çalışacak). Tezgah verisi en fazla ön eğitim/yardımcı; `test-seti/` yalnız uçuş kayıtlarından | MVP | ☐ |
+| G-13 | Kontrol döngüsü bozulmaz | MVP: akış açık/kapalı karşılaştırmasında 1 kHz tetik → stabilizer gecikmesi 1 ms'yi aşma oranı (`imuStr.stabLat1000`) en fazla 0,1 puan artar (`imu_akis_izle.py`). Final: gecikme kuyruğu (>500 µs) da kapalı düzeyine iner; SystemView ile jitter | MVP / Final | ◐ MVP geçti (18 Ara, gaz %0/50/70, 20 s/faz): >1 ms %0 → %0,005–0,010; ama >500 µs %0,18–0,27 → %0,66–0,78, max ~750 → 1040–1230 µs, uçuş okuması max ~70 → 270–320 µs. Olası neden: 100 paket/s Wi-Fi/lwIP yükü (doğrulanmadı) |
 
 ## Model
 
@@ -46,5 +47,6 @@ Durum: ☐ açık, ◐ sürüyor, ☑ doğrulandı.
 
 - S-1: Sınıf seti nedir? Tam set 4 motor × 3 arıza + sağlam = 13 sınıf. MVP için daraltma
   (ör. sağlam + 4 motor × "bantlı" = 5 sınıf) gerekebilir → K-03.
-- S-2: Motorların dönüş frekansı ne aralıkta? (ODR seçimini belirler → K-02)
+- S-2: ~~Motorların dönüş frekansı~~ → pervanesiz %70'te 1× ≈ 360–400 Hz, 3× ≈ 1.1–1.2 kHz (K-02, çözüldü).
+  Pervaneli ve farklı gaz seviyelerinde T-05 kayıtlarıyla yeniden ölçülür.
 - S-3: ~~Takım adı~~ → `nebula-asd` (çözüldü).

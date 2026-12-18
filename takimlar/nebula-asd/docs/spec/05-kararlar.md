@@ -12,8 +12,9 @@ Biçim: Bağlam → Seçenekler → Karar → Gerekçe → Durum (öneri / kabul
 ## K-02: IMU örnekleme hızı
 - **Bağlam:** Pervane arızası 1× ve 2× dönüş frekansında görünür; LSM6DSL ODR 1.66 / 3.33 / 6.66 kHz.
 - **Karar:** 3.33 kHz (motor devri ölçülünce kesinleşir).
-- **Gerekçe:** ~1.6 kHz'e kadar bant; Wi-Fi yükü ≈ 40 KB/s.
-- **Durum:** kabul (2026-12-18)
+- **Gerekçe:** ~1.6 kHz'e kadar bant; Wi-Fi yükü ≈ 40 KB/s. Ölçüm (6.66 kHz yakalama, 13 Ara):
+  1× ≈ 360–400 Hz, 3× ≈ 1.1–1.2 kHz → 3.33 kHz yeterli, 1.66 kHz değil.
+- **Durum:** kabul, ölçümle doğrulandı (2026-12-18)
 
 ## K-03: MVP sınıf seti
 - **Bağlam:** 2,5 günde 13 sınıflık dengeli veri toplamak gerçekçi değil.
@@ -46,3 +47,69 @@ Biçim: Bağlam → Seçenekler → Karar → Gerekçe → Durum (öneri / kabul
 - **Karar:** MVP'de O1'in yerel ağda sunduğu basit web sayfası (telefondan açılır); mobil uygulama Final'de.
 - **Gerekçe:** Süre. Web sayfası da internetsiz çalışır, kural ihlali yok.
 - **Durum:** kabul (2026-12-18)
+
+## K-07: IMU akışında FIFO'yu kim boşaltır, abonelik nasıl
+- **Bağlam:** Uçuş yolu 1 kHz zamanlayıcıyla son örneği okuyor; 3.33 kHz'in tamamı için FIFO gerekli.
+  SPI hattı sensör göreviyle paylaşılıyor.
+- **Seçenekler:** (a) ayrı düşük öncelikli görev FIFO'yu 10 ms'de bir boşaltır, (b) sensör görevi her
+  1 ms'de küçük parça okur, ağ işi ayrı görevde.
+- **Karar:** (b). Abonelik için yeni `0x07 STREAM_IMU` komutu; mevcut `OBSERVE` (YKI telemetrisi) ile
+  aynı yuvayı paylaşmaz.
+- **Gerekçe:** (a)'da düşük öncelikli görev SPI kilidini ~300 µs tutar, 1 kHz döngüde öncelik dönüşmesi
+  ve jitter yaratır. (b) deterministik, ~50 µs/ms; ağ gecikmesi sensör görevine dokunmaz. Ayrı abonelik,
+  YKI izlerken O1'in de akış almasını sağlar.
+- **Düzeltme (2026-12-18, takımın tespiti):** Kanca ilk sürümde okuma ile stabilizer teslimi arasındaydı;
+  uçuş verisi etkilenmiyordu ama stabilizer her turda boşaltma süresi kadar (tipik ~100 µs, ölçülen en
+  kötü 731 µs) gecikiyordu. Kanca `xSemaphoreGive(dataReady)` sonrasına taşındı (firmware `8e02741`).
+- **Durum:** kabul (2026-12-18)
+
+## K-08: Akış yalnız tezgah modunda, akışa özel filtre ayarı (YERİNİ K-10 ALDI)
+- **Bağlam:** Arıza imzası 1×–3× harmoniklerde (400 Hz–1.2 kHz). Uçuş ayarında ivme analog filtresi
+  400 Hz ve LPF2 ~33 Hz; bu tepeleri bastırır. Ayarı değiştirmek uçuş kestirimini etkiler.
+- **Seçenekler:** (a) uçuşta da akış, uçuş ayarıyla; (b) akış yalnız tezgahta, ham ayarla.
+- **Karar:** (b) MVP için. Akış: 3.33 kHz, analog 1.5 kHz, LPF2 kapalı. Kontrolcü motorları sürerse
+  akış kendiliğinden durur ve uçuş ayarı geri yüklenir.
+- **Gerekçe:** MVP veri toplama zaten standda (T-05). Uçuş güvenliği riske girmez. Uçuşta akış (T-21)
+  Final'de, SystemView ölçümünden (T-20) sonra ayrı kararla açılır.
+- **Not:** 13 Ara ölçümlerinde aynı motor için RMS oturumdan oturuma 2–10 kat değişiyor (montaj/stand).
+  Stand bağlantısı sabitlenir, her kayıt json'ına `duzenek` ve `montaj` yazılır; test kayıtları farklı
+  günlerden/montajlardan seçilir.
+- **Durum:** kabul (2026-12-18)
+
+## K-09: Akışın mevcut haliyle uçuş denemesi; optimizasyon sonraya
+- **Bağlam:** 18 Ara tezgah ölçümü (gaz %0/50/70, 20 s/faz, `imu_akis_izle.py`): akış 3333 Hz kayıpsız;
+  1 kHz tetik → stabilizer gecikmesinde 1 ms aşımı 0 → %0,005–0,010 (20 bin turda 1–2), ama >500 µs
+  kuyruğu %0,18–0,27 → %0,66–0,78, en büyük gecikme ~750 → 1040–1230 µs, `readImuSample` max
+  ~70 → 270–320 µs. Olası neden 100 paket/s Wi-Fi/lwIP yükü (doğrulanmadı).
+- **Karar:** IMU çekme yolu şimdilik bu haliyle kalır. Sıradaki adım, O1 örnek alırken drone'un uçuşunun
+  denenmesi; sonuca göre devam edilir. Akışın optimizasyonu (paket hızını düşürme, çekirdek sabitleme,
+  T-27) daha sonra ele alınır.
+- **Açık nokta (uçuş denemesinden önce):** Firmware K-08 gereği akışı yalnız tezgah modunda çalıştırır;
+  kontrolcü motorları sürmeye başlayınca akış durur ve uçuş IMU ayarı geri yüklenir. Mevcut firmware ile
+  uçuşta O1'e veri gitmez. Uçuşta akış için tezgah kısıtının kaldırılması gerekir; bu durumda IMU uçuşta
+  akış ayarında çalışır (3.33 kHz, ivme analog filtre 1.5 kHz, LPF2 kapalı) ve tutum kestirimine etkisi
+  ayrıca değerlendirilmelidir. Bu, K-08'i değiştiren ayrı bir karar olarak kaydedilecek.
+- **Durum:** kabul (2026-12-18)
+
+## K-10: Model uçuşta çalışır, veri seti uçuştan (K-08'i değiştirir)
+- **Bağlam:** Modelin çalışma ortamı havada uçan drone (2026-12-18, takım kararı). Tezgah verisinin
+  titreşim profili (stand bağlantısı, sabit PWM) uçuştan farklıdır; eğitim ve test verisi uçuştan
+  toplanmalıdır (G-14). K-08 akışı yalnız tezgahta çalıştırıyordu ve uçuşta akış ayarını (3.33 kHz,
+  analog 1.5 kHz, LPF2 kapalı) sınamamıştı.
+- **Uçuş yolunun mevcut filtreleri:** çip: ivme analog 400 Hz + LPF2 ~33 Hz, jiro LPF1 ~155 Hz;
+  yazılım (1 kHz): ivme 2. derece 30 Hz, jiro 2. derece 80 Hz (`sensors_lsm6dsl.c`).
+- **Seçenekler (uçuşta IMU ayarı):**
+  (a) 3.33 kHz, analog 1.5 kHz, LPF2 kapalı (tezgah akış ayarı): en zengin veri, uçuş yolunda en büyük
+  değişiklik (analog kenar yumuşatma filtresi kalkar, 1 kHz okumada katlanma).
+  (b) Uçuş ayarı + yalnız ivme LPF2 kapalı: ODR 1.66 kHz, analog 400 Hz, jiro LPF1 açık. Uçuş yolunda
+  ivme zaten yazılımda 30 Hz süzülüyor; değişiklik en küçük. Model için ivme 1× (~300–400 Hz) görünür
+  (analog filtre ~3 dB zayıflatır), 2× sınırda, 3× ve üstü yok; jiro kanalları 155 Hz'de süzülü.
+  (c) (b) + jiro LPF1 kapalı: jiro da modele açılır; uçuşta jiro yalnız yazılım 80 Hz filtresine kalır.
+- **Öneri:** (b). Uçuş riski en düşük; `imuAcc.lpf2 = 0` firmware'de zaten var ve 13 Ara taramasında
+  denendi. MVP sınıfı (bant, dengesizlik) 1×'te iz bırakır. Final'de (c) ya da daha yüksek ODR, uçuş
+  verisiyle ayrıca değerlendirilir.
+- **Gerekenler:** akışın tezgah kısıtı kaldırılır; akış uçuşta seçilen ayarda çalışır (FIFO 1.66 kHz);
+  tezgah kayıtları da aynı ayarla alınır (veri tutarlılığı). İlk uçuşlar akış kapalı/açık karşılaştırmalı,
+  kısa ve güvenli alanda; karakutu eğim/titreşim verisiyle karşılaştırılır.
+- **Karar:** (b). Firmware `382594a` (edge-ai), ölçüm betiği `53d1322`.
+- **Durum:** kabul (2026-12-18). K-08'in yerini alır.

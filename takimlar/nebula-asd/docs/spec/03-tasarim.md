@@ -12,18 +12,101 @@ Tafo mini (ESP32-S3 + LSM6DSL)            T3 Gemstone O1 (yer istasyonu)        
 └──────────────────────────┘             └───────────────────────────────────────┘
 ```
 
-## Paket biçimi (taslak)
+## IMU akışı: drone → O1 (T-03, T-04)
 
-`uint32 sira | uint64 t_us | uint8 n | n × {int16 ax,ay,az,gx,gy,gz} | 4 × uint16 pwm`
+Kural sınırı (00, şartname "başka bilgisayardan işlem desteği yok"): drone yalnızca **ham sensör
+verisini** gönderir. Pencereleme, FFT, normalize etme ve çıkarımın tamamı O1'dedir. Drone tarafında
+hiçbir öznitelik hesabı yapılmaz.
 
-O1 tarafında sıra numarasıyla kayıp sayılır; kayıp > %1 olan pencere atılır.
+### Bağlantı
+
+- Drone Wi-Fi erişim noktasıdır (SSID `<taban>-XXXXXX`, IP `192.168.43.42`, UDP `2390`, en çok 3 istemci).
+  O1 bu ağa istasyon olarak bağlanır; motorları süren PC (motorPowerSet betikleri) de aynı ağdadır.
+- O1 akışa **abone olur**: her ≤ 1 sn'de bir `2390`'a `[0xA0, 0x07, cksum]` gönderir
+  (`TAFO_SESSION_CMD_STREAM_IMU`). Abonelik oturum kilidini almaz (K-07); 3 sn paket gelmezse düşer.
+  Paketler aboneliğin geldiği IP:port'a döner.
+- Akış O1 abone olduğu sürece **uçuşta da tezgahta da** çalışır (K-10). Abonelik düşerse akış durur ve
+  uçuş ayarı (ivme LPF2 açık) geri yüklenir.
+
+### IMU ayarı (akış açıkken, K-10 b)
+
+| Ayar | Uçuş (akış kapalı) | Akış açık (uçuş ve tezgah) |
+|---|---|---|
+| İvme ODR / ölçek / analog filtre | 1.66 kHz, ±16 g, 400 Hz | aynı |
+| İvme LPF2 | açık (~33 Hz) | **kapalı** (uçuş yolunda yazılım 30 Hz LPF var) |
+| Jiroskop ODR / ölçek / LPF1 | 1.66 kHz, ±2000 dps, ~155 Hz | aynı |
+| FIFO | kapalı | sürekli mod, 1.66 kHz, ivme+jiro |
+
+Model için: ivmede 1× (~300–400 Hz) görünür (analog filtre ~3 dB zayıflatır), 2× sınırda (Nyquist 833 Hz),
+3× ve üstü yok; jiroskop 155 Hz'te süzülü. Tezgah kayıtları da aynı ayarla alınır.
+
+### Firmware veri yolu
+
+```
+sensorsTask (öncelik 6, 1 kHz)                     imuStr görevi (öncelik 1, 100 Hz)
+ readImuSample()  ← uçuş örneği (çıkış registerları)  halka tampondan ≤ 40 örnek al
+ işle → kuyruğa koy → dataReady (stabilizer çalışır)   paketle → wifiImuStreamSend()
+ tafoImuStreamSensorHook()  ← teslimden SONRA
+   ├ aç/kapa geçişinde register yaz
+   ├ FIFO_STATUS1..4 oku (1 SPI işlemi)
+   └ FIFO'dan ≤ 30 kelime/işlem oku → halka tampon (1024 örnek, ~300 ms)
+```
+
+FIFO boşaltma sensör görevinde yapılır (K-07): SPI veri yolunda ikinci bir görevle yarış ve öncelik
+dönüşmesi olmaz; ms başına ~1,7 örnek = 20 bayt, tek SPI işlemi (~50 µs). Süre `imuStr.drainUs`
+log'unda izlenir.
+
+### Paket biçimi v1 (küçük-endian, ham UDP, CRTP değil)
+
+| Ofset | Tür | Alan |
+|---|---|---|
+| 0 | char[2] | `'I' 'S'` |
+| 2 | u8 | sürüm = 1 |
+| 3 | u8 | bayraklar: bit0 FIFO taşması, bit1 halka tampon taşması (son paketten beri), bit2 yeni akış başlangıcı (O1 yeni parça açar) |
+| 4 | u16 | nominal ODR, Hz (1666) |
+| 6 | u32 | paket sıra no |
+| 10 | u32 | ilk örneğin mutlak örnek no'su (akış başından beri) |
+| 14 | u32 | ilk örneğin okunduğu an, µs (`esp_timer`, alt 32 bit) |
+| 18 | u16 × 4 | M1–M4 PWM oranı (`motorsGetRatio`, 0–65535) |
+| 26 | u8 | n = örnek sayısı (≤ 40) |
+| 27 | u8 | ayrılmış (0) |
+| 28 | i16 × 6 × n | `ax, ay, az, gx, gy, gz`, ham LSB, **IMU (çip) ekseni** |
+
+Ölçek: ivme 0.488 mg/LSB, jiroskop 70 mdps/LSB. Çip ekseninden gövde eksenine çevirme O1'de,
+etiket dosyasındaki montaj bilgisiyle yapılır. En büyük paket 508 bayt, ~100 paket/sn ≈ 42 KB/s.
+
+O1 kayıp hesabı **örnek no** ile yapılır (paket kaybı da FIFO/halka taşması da boşluk olarak görünür).
+Zaman ekseni `örnek_no / fs_gerçek`; `fs_gerçek`, (örnek no, µs) çiftlerine doğru uydurularak bulunur
+(IMU saati ±%1 sapabilir). Boşluk > %1 olan pencere atılır.
+
+### Uygulama dosyaları
+
+| Taraf | Dosya |
+|---|---|
+| Firmware | `components/drivers/spi_devices/lsm6dsl/` (FIFO okuma), `components/core/crazyflie/modules/src/tafo_imu_stream.c`, `wifi_esp32.c` (`0x07`), `sensors_lsm6dsl.c` (kanca) |
+| O1 | `src/alici.py` (abonelik, ayrıştırma, kayıp/fs), `training/kayit_araclari/kaydet.py` (kayıt + etiket) |
+
+Firmware parametreleri: `imuStr.enable` (1), `imuStr.odr` (1 = 3.33 kHz). Log'lar: `imuStr.state, odrHz,
+drainUs, drainUsMax, fifoOvr, ringDrop, patErr, spiErr, pktSent, sendFail`.
+
+### Kayıt dosyaları (O1, T-04)
+
+```
+kayitlar/<kayit_id>/
+├── imu.csv     ornek_no,t_s,ax,ay,az,gx,gy,gz,pwm1,pwm2,pwm3,pwm4   (ham LSB, PWM 0–65535)
+└── kayit.json  {"kayit_id", "sinif", "motor", "ariza", "duzenek", "gaz_yuzde", "odr_hz",
+                 "imu_ayari", "drone_id", "montaj", "tarih", "sure_s", "ornek", "kayip_orani", "not"}
+```
+
+`kayit_id` = `<tarih-saat>_<sinif>`; kişisel bilgi içermez.
 
 ## Örnekleme (K-02)
 
 Pervane arızası dönüş frekansında (1×) ve kanat geçiş frekansında (2× iki kanatlı pervanede)
 tepe oluşturur. Nyquist gereği ODR ≥ 2 × ilgilenilen en yüksek frekans. LSM6DSL ODR seçenekleri
-1.66 / 3.33 / 6.66 kHz. Mini drone motorları yüksek devirli olduğundan **3.33 kHz** hedef; dönüş
-frekansı ölçülünce (S-2) kesinleşir. Bant genişliği: 3333 × 12 B ≈ 40 KB/s, Wi-Fi için sorun değil.
+1.66 / 3.33 / 6.66 kHz. 13 Aralık 6.66 kHz yakalamaları (pervanesiz, %70 gaz): **1× ≈ 360–400 Hz**
+(~22–24 bin dev/dk), güçlü tek harmonikler 3× ≈ 1.1–1.2 kHz ve 5× ≈ 1.9 kHz. 3.33 kHz (Nyquist 1.66 kHz)
+1×–4×'ü kapsar; 1.66 kHz 2× ve 3×'ü katlar. **3.33 kHz kesin** (S-2 çözüldü). Bant genişliği: 3333 × 12 B ≈ 40 KB/s, Wi-Fi için sorun değil.
 
 Devir PWM ile değiştiği için tepeler kayar: PWM pencere ortalaması modele ek giriş olarak verilir
 (ya da spektrum devire göre normalize edilir — Final'de denenir).

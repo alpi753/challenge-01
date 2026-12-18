@@ -10,11 +10,14 @@ kritik yolunda değil. MVP veri toplamayı **test standında** yapar; demo uçu�
 
 | Kimlik | Görev | Karşıladığı | Gün | Durum |
 |---|---|---|---|---|
-| T-01 | Fork'ta `takimlar/nebula-asd/` oluştur, Actions'ı aç, docs/ ekle | G-01 | 18 Ara | ☐ |
-| T-02 | Kartı referans ortama göre kur, `TIDLExecutionProvider` görünüyor mu doğrula | G-04 | 18 Ara | ☐ |
-| T-03 | ESP32-S3: LSM6DSL FIFO 3.33 kHz, düşük öncelikli task, UDP paketleri (yerde, pervanesiz) | G-10, G-11 | 18 Ara | ☐ |
-| T-04 | O1: UDP alıcı + kayıt aracı + etiket json | G-10, G-12 | 18 Ara | ☐ |
-| T-05 | Standda kayıt: sağlam + her motor için bantlı (MVP sınıf seti, K-03), sınıf başına ≥ 5 kayıt × 60 sn, farklı gaz seviyeleri | G-12 | 19 Ara sabah | ☐ |
+| T-01 | Fork'ta `takimlar/nebula-asd/` oluştur, Actions'ı aç, docs/ ekle | G-01 | 18 Ara | ☑ commit 72d5894 (Actions açık mı kontrol et) |
+| T-02 | Kartı referans ortama göre kur, `TIDLExecutionProvider` görünüyor mu doğrula | G-04 | 18 Ara | ◐ kurulum tamam; EP listesi çıktısı buraya yazılacak |
+| T-03a | Firmware: `lsm6dsl` FIFO fonksiyonları, `tafo_imu_stream.c`, `0x07` abonelik, sensör kancası (03 "IMU akışı") | G-10, G-11 | 18 Ara | ◐ kod yazıldı, derlenmedi |
+| T-03b | Derle, yükle; `imu_akis_izle.py --abone` (akış kapalı/açık): veri sayaçları 0, kaçan tur artışı < 0,1 puan | G-10, G-13 | 18 Ara | ☑ gaz %0/50/70 GEÇTİ (3333 Hz, kayıpsız; gecikme kuyruğu arttı → T-27) |
+| T-04a | O1: `src/alici.py` (abonelik, ayrıştırma, kayıp sayımı) + `training/kayit_araclari/kaydet.py` (imu.csv + kayit.json) | G-10, G-12 | 18 Ara | ◐ kod yazıldı |
+| T-04b | Doğrulama: pervanesiz %0 / %50 / %70, 60 sn → kayıp < %1, `fs_gercek` ≈ 3333 ± 40 Hz, PWM sütunları doğru | G-10, G-11 | 18 Ara | ☐ |
+| T-05 | Uçuşta kayıt (K-10): sağlam + her motor için bantlı; her uçuş bir kayıt, etiket json'u `duzenek: ucus`; test kayıtları ayrı uçuş/gün | G-12, G-14 | 19 Ara | ☐ |
+| T-05a | Firmware: uçuşta akış (K-10 b), tezgah kısıtı kaldırılır; ilk uçuş akış kapalı/açık karşılaştırması (`imu_akis_izle.py --sifirla/--oku`) | G-10, G-13, G-14 | 18–19 Ara | ◐ firmware `382594a`, betik `53d1322`; derleme ve uçuş bekleniyor |
 | T-06 | Pencereleme + FFT + uçuş bazlı ayrım; test-seti/ üret | G-05 | 19 Ara | ☐ |
 | T-07 | Baseline karar ağacı + rapor | G-20 | 19 Ara | ☐ |
 | T-08 | 1D CNN eğit, ONNX'e aktar | G-21 | 19 Ara | ☐ |
@@ -39,3 +42,4 @@ ama jüri neyi esas alacağını şartnamede kontrol edin.
 | T-24 | Mobil uygulama | G-31 |
 | T-25 | Çoklu drone | G-32 |
 | T-26 | Final sunumu ve canlı uçuş demosu | — |
+| T-27 | Akışın gecikme kuyruğu: paket hızını düşür (≤ 120 örnek/paket, ~28 paket/s), Wi-Fi/lwIP ile sensör+stabilizer görevlerini ayrı çekirdeğe sabitle; açık/kapalı yeniden ölç | G-13 |
