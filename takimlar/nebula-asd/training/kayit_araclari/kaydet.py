@@ -54,6 +54,7 @@ def main() -> int:
 
     al = ImuAlici(a.drone, a.port)
     odr = None
+    profil = None
     no0 = None
     hata = ""
     print(f"Kayıt: {kayit_id}  ({a.sure:.0f} sn). Ctrl+C erken bitirir.")
@@ -63,9 +64,9 @@ def main() -> int:
         try:
             for p in al.paketler(a.sure):
                 if odr is None:
-                    odr = p.odr_hz
-                elif p.odr_hz != odr:
-                    hata = f"ODR kayıt ortasında değişti ({odr} -> {p.odr_hz})"
+                    odr, profil = p.odr_hz, p.profil
+                elif p.odr_hz != odr or p.profil != profil:
+                    hata = f"IMU ayarı kayıt ortasında değişti (profil {profil} -> {p.profil}, ODR {odr} -> {p.odr_hz})"
                     break
                 if no0 is None:
                     no0 = p.ilk_no
@@ -91,8 +92,9 @@ def main() -> int:
         "duzenek": a.duzenek,
         "gaz_yuzde": a.gaz,
         "odr_hz": odr,
+        "imu_profili": profil,
         "fs_gercek_hz": None if fs is None else round(fs, 2),
-        "imu_ayari": "K-10 b: 1.66kHz; ivme ±16g analog 400Hz LPF2 kapali; jiro ±2000dps LPF1 acik; FIFO surekli",
+        "imu_ayari": "profil 1 = K-10 b: 1.66kHz; ivme ±16g analog 400Hz LPF2 kapali; jiro ±2000dps LPF1 acik" if profil == 1 else f"profil {profil} (firmware imuStr.profile)",
         "olcek": {"ivme_g_lsb": 0.000488, "jiro_dps_lsb": 0.070},
         "eksen": "IMU cip ekseni (govdeye cevirme egitimde)",
         "drone_id": a.drone_id,

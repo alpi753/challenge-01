@@ -113,3 +113,23 @@ Biçim: Bağlam → Seçenekler → Karar → Gerekçe → Durum (öneri / kabul
   kısa ve güvenli alanda; karakutu eğim/titreşim verisiyle karşılaştırılır.
 - **Karar:** (b). Firmware `382594a` (edge-ai), ölçüm betiği `53d1322`.
 - **Durum:** kabul (2026-12-18). K-08'in yerini alır.
+
+## K-11: Filtre profili deneyi (uçuş verisi için filtre seçimini ölçerek doğrulamak)
+- **Bağlam:** K-10 (b) gerekçeye dayanıyor, ölçüme değil. AN5040 Şekil 2 ve 4: ivme ve jiroskopta FIFO ile
+  SPI çıkışı filtre zincirinin aynı noktasından beslenir; çipte seçilen filtre hem uçuşa hem modele gider.
+- **Yöntem:** Firmware `imuStr.profile` (0–5). Tezgahta (pervaneli, sabit gaz) her profil sırayla
+  kaydedilir: sağlam, sonra bir pervaneye bant. `filtre_deneyi.py` (kayıt), `filtre_analiz.py` (analiz).
+  Ana gösterge: kanal başına 150–700 Hz içindeki 1× tepe genliği (devir kaymasından etkilenmez); Fisher
+  oranı ve tekrar dışarıda bırakmalı sınıflandırma doğruluğu (Gaussian NB). İkincil: bant spektrumu.
+  | Profil | IMU ayarı | Uçuşta |
+  |---|---|---|
+  | 0 | uçuş ayarı aynen (LPF2 açık) | evet |
+  | 1 | K-10 b: LPF2 kapalı (varsayılan) | evet |
+  | 2 | 1 + jiro LPF1 kapalı | hayır |
+  | 3 | 2 + ivme analog 1.5 kHz | hayır |
+  | 4 | 3.33 kHz, analog 1.5 kHz, dijital filtre yok | hayır |
+  | 5 | 3.33 kHz, analog 400 Hz, dijital filtre yok | hayır |
+  Uçuşa uygun olmayan profiller yalnız tezgahta çalışır; kontrolcü motorları sürerse akış profil 1'e döner.
+- **Sınır:** Tezgah verisidir; profil seçimi için göstergedir, model uçuş verisiyle eğitilir (G-14).
+  Analiz yapay veriyle denendi (ayrışan: doğruluk 0,98–1,00; ayrışmayan: ~0,5), gerçek veriyle değil.
+- **Durum:** deney hazır, sonuç bekleniyor (2026-12-18). Sonuca göre K-10 seçimi teyit edilir ya da değişir.

@@ -47,16 +47,17 @@ class Paket:
     t_us: int
     pwm: tuple
     ornekler: list  # [(ax, ay, az, gx, gy, gz), ...] ham LSB, IMU (çip) ekseni
+    profil: int = 1  # IMU filtre profili (firmware imuStr.profile, K-10/K-11)
 
 
 def ayristir(veri: bytes) -> Paket | None:
     if len(veri) < BASLIK.size:
         return None
-    sihir, surum, bayrak, odr, sira, ilk_no, t_us, p1, p2, p3, p4, n, _ = BASLIK.unpack_from(veri)
+    sihir, surum, bayrak, odr, sira, ilk_no, t_us, p1, p2, p3, p4, n, profil = BASLIK.unpack_from(veri)
     if sihir != b"IS" or surum != SURUM or len(veri) != BASLIK.size + n * ORNEK_BOYU:
         return None
     ornekler = list(struct.iter_unpack("<6h", veri[BASLIK.size:]))
-    return Paket(bayrak, odr, sira, ilk_no, t_us, (p1, p2, p3, p4), ornekler)
+    return Paket(bayrak, odr, sira, ilk_no, t_us, (p1, p2, p3, p4), ornekler, profil)
 
 
 @dataclass

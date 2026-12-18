@@ -69,7 +69,7 @@ log'unda izlenir.
 | 14 | u32 | ilk örneğin okunduğu an, µs (`esp_timer`, alt 32 bit) |
 | 18 | u16 × 4 | M1–M4 PWM oranı (`motorsGetRatio`, 0–65535) |
 | 26 | u8 | n = örnek sayısı (≤ 40) |
-| 27 | u8 | ayrılmış (0) |
+| 27 | u8 | IMU filtre profili (`imuStr.profile`, K-11) |
 | 28 | i16 × 6 × n | `ax, ay, az, gx, gy, gz`, ham LSB, **IMU (çip) ekseni** |
 
 Ölçek: ivme 0.488 mg/LSB, jiroskop 70 mdps/LSB. Çip ekseninden gövde eksenine çevirme O1'de,
