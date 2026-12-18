@@ -28,7 +28,14 @@ hiçbir öznitelik hesabı yapılmaz.
 - Akış O1 abone olduğu sürece **uçuşta da tezgahta da** çalışır (K-10). Abonelik düşerse akış durur ve
   uçuş ayarı (ivme LPF2 açık) geri yüklenir.
 
-### IMU ayarı (akış açıkken, K-10 b)
+### V1 (MPU6050) akışı (K-12)
+
+FIFO yok; uçuş yolunun her 1 ms'de I2C'den okuduğu 14 bayt (ivme + sıcaklık + jiro) stabilizer'a
+teslimden sonra akışa eklenir. 1 kHz, ±16 g, ±2000 dps (0,061 dps/LSB). Profil = DLPF (ivme ve jiro
+birlikte): 0 uçuş ayarı 42 Hz (varsayılan), 1 = 98, 2 = 188, 3 = 256 Hz (jiro iç örnekleme 8 kHz,
+SMPLRT_DIV 7). Akış bitince DLPF uçuş ayarına döner.
+
+### IMU ayarı (akış açıkken, K-10 b; V2 / LSM6DSL)
 
 | Ayar | Uçuş (akış kapalı) | Akış açık (uçuş ve tezgah) |
 |---|---|---|
@@ -69,7 +76,7 @@ log'unda izlenir.
 | 14 | u32 | ilk örneğin okunduğu an, µs (`esp_timer`, alt 32 bit) |
 | 18 | u16 × 4 | M1–M4 PWM oranı (`motorsGetRatio`, 0–65535) |
 | 26 | u8 | n = örnek sayısı (≤ 40) |
-| 27 | u8 | IMU filtre profili (`imuStr.profile`, K-11) |
+| 27 | u8 | üst 4 bit IMU (0 LSM6DSL, 1 MPU6050), alt 4 bit filtre profili (`imuStr.profile`, K-11/K-12) |
 | 28 | i16 × 6 × n | `ax, ay, az, gx, gy, gz`, ham LSB, **IMU (çip) ekseni** |
 
 Ölçek: ivme 0.488 mg/LSB, jiroskop 70 mdps/LSB. Çip ekseninden gövde eksenine çevirme O1'de,

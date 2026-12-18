@@ -22,7 +22,7 @@ from pathlib import Path
 
 TAKIM = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(TAKIM / "src"))
-from alici import DRONE_IP, DRONE_PORT, ImuAlici  # noqa: E402
+from alici import DRONE_IP, DRONE_PORT, IMU_ADI, ImuAlici, olcek  # noqa: E402
 
 SINIFLAR_DOSYASI = TAKIM / "test-seti" / "siniflar.txt"   # tek kaynak (K-05)
 
@@ -94,8 +94,9 @@ def main() -> int:
         "odr_hz": odr,
         "imu_profili": profil,
         "fs_gercek_hz": None if fs is None else round(fs, 2),
-        "imu_ayari": "profil 1 = K-10 b: 1.66kHz; ivme ±16g analog 400Hz LPF2 kapali; jiro ±2000dps LPF1 acik" if profil == 1 else f"profil {profil} (firmware imuStr.profile)",
-        "olcek": {"ivme_g_lsb": 0.000488, "jiro_dps_lsb": 0.070},
+        "imu": None if profil is None else IMU_ADI.get(profil & 0xF0, "?"),
+        "imu_ayari": None if profil is None else f"profil {profil & 0x0F} (firmware imuStr.profile, K-11/K-12)",
+        "olcek": None if profil is None else olcek(profil),
         "eksen": "IMU cip ekseni (govdeye cevirme egitimde)",
         "drone_id": a.drone_id,
         "montaj": a.montaj,

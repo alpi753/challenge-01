@@ -33,8 +33,14 @@ BAYRAK_FIFO_TASMA = 0x01
 BAYRAK_HALKA_TASMA = 0x02
 BAYRAK_BASLANGIC = 0x04
 
-IVME_G_LSB = 0.000488   # ±16 g
-JIRO_DPS_LSB = 0.070    # ±2000 dps
+# Paket [27]: üst 4 bit IMU (0 LSM6DSL = Tafo V2, 1 MPU6050 = Tafo V1), alt 4 bit profil
+IMU_ADI = {0x00: "LSM6DSL", 0x10: "MPU6050"}
+OLCEK = {0x00: {"ivme_g_lsb": 0.000488, "jiro_dps_lsb": 0.070},     # ±16 g, ±2000 dps
+         0x10: {"ivme_g_lsb": 0.000488, "jiro_dps_lsb": 1 / 16.4}}
+
+
+def olcek(profil: int) -> dict:
+    return OLCEK.get(profil & 0xF0, OLCEK[0x00])
 NO_MASKE = 0x7FFFFFFF
 
 
@@ -47,7 +53,7 @@ class Paket:
     t_us: int
     pwm: tuple
     ornekler: list  # [(ax, ay, az, gx, gy, gz), ...] ham LSB, IMU (çip) ekseni
-    profil: int = 1  # IMU filtre profili (firmware imuStr.profile, K-10/K-11)
+    profil: int = 1  # üst 4 bit IMU, alt 4 bit filtre profili (firmware imuStr.profile, K-11/K-12)
 
 
 def ayristir(veri: bytes) -> Paket | None:
@@ -181,15 +187,18 @@ def main() -> int:
     son_yaz = time.monotonic()
     son_ornek = 0
     son_pwm = (0, 0, 0, 0)
+    son_profil = 0
     try:
         for p in al.paketler(a.sure):
             son_pwm = p.pwm
+            son_profil = p.profil
             for o in p.ornekler:
                 for i in range(6):
                     toplam[i] += o[i]
             adet += len(p.ornekler)
             if time.monotonic() - son_yaz >= 1.0 and adet:
-                ort = [toplam[i] / adet * (IVME_G_LSB if i < 3 else JIRO_DPS_LSB) for i in range(6)]
+                o = olcek(son_profil)
+                ort = [toplam[i] / adet * (o["ivme_g_lsb"] if i < 3 else o["jiro_dps_lsb"]) for i in range(6)]
                 hiz = (al.ist.ornek - son_ornek) / (time.monotonic() - son_yaz)
                 print(f"{hiz:7.0f} örn/s  kayıp %{al.ist.kayip_orani * 100:5.2f}  "
                       f"ivme[g] {ort[0]:+.3f} {ort[1]:+.3f} {ort[2]:+.3f}  "

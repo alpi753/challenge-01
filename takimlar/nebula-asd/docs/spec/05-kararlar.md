@@ -129,7 +129,31 @@ Biçim: Bağlam → Seçenekler → Karar → Gerekçe → Durum (öneri / kabul
   | 3 | 2 + ivme analog 1.5 kHz | hayır |
   | 4 | 3.33 kHz, analog 1.5 kHz, dijital filtre yok | hayır |
   | 5 | 3.33 kHz, analog 400 Hz, dijital filtre yok | hayır |
-  Uçuşa uygun olmayan profiller yalnız tezgahta çalışır; kontrolcü motorları sürerse akış profil 1'e döner.
+  (K-12 ile değişti: profiller uçuşta da seçilebilir; bu tablo LSM6DSL/V2 içindir.)
 - **Sınır:** Tezgah verisidir; profil seçimi için göstergedir, model uçuş verisiyle eğitilir (G-14).
   Analiz yapay veriyle denendi (ayrışan: doğruluk 0,98–1,00; ayrışmayan: ~0,5), gerçek veriyle değil.
 - **Durum:** deney hazır, sonuç bekleniyor (2026-12-18). Sonuca göre K-10 seçimi teyit edilir ya da değişir.
+
+## K-12: Uçuş testleri Tafo V1 (MPU6050) ile; akış uçuşu kısıtlamaz
+- **Bağlam:** Uçuş testleri V1 ile yapılacak (2026-12-18, takım kararı). V1: MPU6050 (I2C0), LiteWing
+  V2.5C/V2.6.C tabanlı kart. Takım, uçuşu engelleyen bir önlem istemiyor; filtre seçimi kullanıcının.
+- **Kontroller:**
+  - V1 pinleri (`sdkconfig`) MPU6050 dönemindeki ilk kayıtla (`22e1533`) aynı; V2 ayarları ayrı dosyalarda
+    (`sdkconfig.v2`, `sdkconfig.defaults.tafo_v2`), V1'e dokunmuyor.
+  - Pinler LiteWing V2.5C ve V2.6.C IPC netlist'leriyle (U8 = ESP32-S3-WROOM-1) karşılaştırıldı: motorlar
+    5/6/3/4, I2C0 SDA 11 / SCL 10, MPU_INT 12, I2C1 40/41, SPI 35/36/37/42, ADC 2, EXT 1 uyuşuyor.
+    Uyuşmayanlar: LED mavi/yeşil (şema mavi = IO7, yeşil = IO9; sdkconfig mavi = 9, yeşil = 7) ve buzzer
+    (şema BUZ1 = IO38, BUZ2 = IO39; sdkconfig POS = 39, NEG = 38). Uçuşu etkilemez; kartta doğrulanacak.
+  - `edge-ai` V1 için derlenmiyordu: `lsm6dsl.c` yalnız `CONFIG_IMU_LSM6DSL` ile derleniyor, akış modülü
+    onu koşulsuz çağırıyordu. Düzeltildi (IMU'ya göre `#ifdef`).
+  - V1 uçuş ayarı MPU6050 DLPF **42 Hz** (`CONFIG_TARGET_ESP32_S2_DRONE_V1_2`); kodun açıklamasına göre
+    titreşim ve dengesiz pervaneyi bastırmak için. Pervane 1× tepesi (~250–400 Hz) bu ayarda büyük
+    ölçüde silinir. MPU6050 ivme çıkışı en fazla 1 kHz (Nyquist 500 Hz); en geniş DLPF 256/260 Hz.
+- **Karar:** Akış MPU6050'yi destekler: FIFO yok, uçuş yolunun 1 kHz'te zaten okuduğu örnekler gönderilir
+  (ek I2C yükü yok). `imuStr.profile` = DLPF: 0 uçuş ayarı (42 Hz, varsayılan), 1 = 98 Hz, 2 = 188 Hz,
+  3 = 256 Hz. Profiller (LSM6DSL dahil) uçuşta da seçilebilir; firmware engellemez. Paket [27]: üst 4 bit
+  IMU (0 LSM6DSL, 1 MPU6050), alt 4 bit profil.
+- **Sonraki:** V1'de `filtre_deneyi.py --imu mpu6050` ile DLPF profilleri karşılaştırılır (K-11 yöntemi);
+  uçuş verisi seçilen DLPF ile toplanır. DLPF genişledikçe uçuş kontrolcüsüne daha çok titreşim gider
+  (yazılım LPF: jiro 80 Hz, ivme 30 Hz); uçuş davranışı karakutu ile izlenir.
+- **Durum:** kabul (2026-12-18)
