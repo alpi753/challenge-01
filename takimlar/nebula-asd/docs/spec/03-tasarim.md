@@ -35,7 +35,14 @@ teslimden sonra akışa eklenir. 1 kHz, ±16 g, ±2000 dps (0,061 dps/LSB). Prof
 birlikte): 0 uçuş ayarı 42 Hz (varsayılan), 1 = 98, 2 = 188, 3 = 256 Hz (jiro iç örnekleme 8 kHz,
 SMPLRT_DIV 7). Akış bitince DLPF uçuş ayarına döner.
 
-### IMU ayarı (akış açıkken, K-10 b; V2 / LSM6DSL)
+### IMU ayarı — GÜNCEL: profil 0 (K-13)
+
+Veri ve model, uçuş ayarının birebir aynısıyla çalışır (profil 0): ivme 1.66 kHz, ±16 g, analog 400 Hz,
+LPF2 açık (~33 Hz); jiro 1.66 kHz, ±2000 dps, LPF1 ~155 Hz. Akış açıkken uçuş yolu değişmez. Uçuş
+kayıtlarında 1P ~285–330 Hz (gaza ve drone'a göre), 2P ~610 Hz; ~920 Hz gövde titreşimi ~750 Hz'e katlanmış
+görünür. Profil 4/5 (3.33 kHz) uçuşta kullanılamaz (K-13); 3.33 kHz için T-28.
+
+### IMU ayarı (akış açıkken, K-10 b; V2 / LSM6DSL) — eski, K-13 ile değişti
 
 | Ayar | Uçuş (akış kapalı) | Akış açık (uçuş ve tezgah) |
 |---|---|---|
@@ -93,8 +100,26 @@ Zaman ekseni `örnek_no / fs_gerçek`; `fs_gerçek`, (örnek no, µs) çiftlerin
 | Firmware | `components/drivers/spi_devices/lsm6dsl/` (FIFO okuma), `components/core/crazyflie/modules/src/tafo_imu_stream.c`, `wifi_esp32.c` (`0x07`), `sensors_lsm6dsl.c` (kanca) |
 | O1 | `src/alici.py` (abonelik, ayrıştırma, kayıp/fs), `training/kayit_araclari/kaydet.py` (kayıt + etiket) |
 
-Firmware parametreleri: `imuStr.enable` (1), `imuStr.odr` (1 = 3.33 kHz). Log'lar: `imuStr.state, odrHz,
+Firmware parametreleri: `imuStr.enable` (1), `imuStr.profile` (0–5, K-11/K-13; veri toplamada 0),
+`imuStr.reset`. Log'lar: `imuStr.state, odrHz,
 drainUs, drainUsMax, fifoOvr, ringDrop, patErr, spiErr, pktSent, sendFail`.
+
+### Pil gerilimi, uçuş telemetrisi ve drone kimliği (K-15)
+
+- Kayıt aracı IMU aboneliğinin yanında aynı soketten izleyici telemetrisine abone olur
+  (`[0xA0, 0x06, 0x00, 0xA6]`, kilit almaz, 50 Hz, `tafo_telemetry.c`): tutum, istenen değerler,
+  gaz/PID komutları, 4×PWM, yükseklik, `pm.vbat`. İzleyici yuvası tektir (YKI "Sadece İzle" ile birlikte
+  kullanılmaz).
+- İki drone saati (IMU `esp_timer` µs, telemetri tick ms) PC varış anına göre hizalanır (en az gecikmeli
+  paket ofseti). Pil gerilimi her IMU örneğine doğrusal aradeğerle eşlenir.
+- Drone kimliği: PC'nin bağlı olduğu Wi-Fi ağ adı (`…-XXXXXX`), kayıt başı ve sonunda okunur; ham kayda
+  `ID` kaydı olarak yazılır. Tüm drone'lar aynı IP'yi kullandığı için tek güvenilir ayırt edici budur.
+
+### Kayıt dosyaları — PC aracı (K-15)
+
+`Python-Scripts/imu_kayit/<ad>_<tarih>.{bin,csv,npz,json,png}`: csv sütunları
+`t_s,ornek_no,parca,ax,ay,az,gx,gy,gz,ax_g,…,gz_dps,pwm1..pwm4 (%),vbat_v`; npz'de ayrıca `tel_*` (50 Hz)
+ve `drone_id`. Aşağıdaki O1 biçimine T-06'da dönüştürülür.
 
 ### Kayıt dosyaları (O1, T-04)
 
@@ -118,7 +143,19 @@ tepe oluşturur. Nyquist gereği ODR ≥ 2 × ilgilenilen en yüksek frekans. LS
 Devir PWM ile değiştiği için tepeler kayar: PWM pencere ortalaması modele ek giriş olarak verilir
 (ya da spektrum devire göre normalize edilir — Final'de denenir).
 
+## Orijin tabanlı değerlendirme (K-14)
+
+- Her drone için orijin: birkaç tekrar sağlıklı ölçüm; öznitelik başına ortalama ve normal salınım saklanır,
+  drone kimliğiyle.
+- Öznitelikler orijine göre ifade edilir: PWM'in dört motor ortalamasından sapması (orijin farkı), 1P/2P bant
+  RMS'lerinin ve 40–250 Hz geniş bant RMS'inin log-oranı. Pil gerilimi giriş olarak kullanılır.
+- Bulgu: tek motorlu bant en güçlü PWM'de iz bırakıyor (bantlı motor +5…+8 puan); titreşim artışı
+  pervane dengesizliğini gösteriyor ama uçuştan uçuşa ~2× oynuyor.
+- Değerlendirme: bir drone tamamen dışarıda (G-25). Uçuş içi rastgele bölme %97–99 verir ve yanıltıcıdır.
+
 ## Pencereleme
+
+> Güncelleme (K-13): 1.66 kHz'te 512 örnek ≈ 307 ms. Uçuş analizlerinde 1 s pencere (%50 örtüşme) kullanıldı.
 
 - Pencere: 512 örnek (3.33 kHz'de ≈ 154 ms), %50 örtüşme.
 - Giriş: 6 eksen × 256 FFT kutusu (log-genlik) + PWM ortalamaları.
@@ -137,6 +174,8 @@ Katman dağılımı (hangi katman TIDL'de, hangisi CPU'da) derleme çıktısınd
 
 ## Veri ayrımı
 
+> Güncel: K-16 (test = her drone'un en son tam orijin grubu; `training/kayitlar.csv`). Ek olarak drone dışı (G-25).
+
 Eğitim/doğrulama/test **uçuş (kayıt) bazında** ayrılır; aynı kaydın pencereleri iki tarafa düşmez.
 Test kayıtları `test-seti/`'ne gider ve eğitimde hiç kullanılmaz. Ayrım listesi `training/ayrim.csv`.
 
@@ -149,6 +188,9 @@ Test kayıtları `test-seti/`'ne gider ve eğitimde hiç kullanılmaz. Ayrım li
 - `fps`, `gecikme_ort_ms`, `gecikme_p95_ms`: ön işleme + çıkarım, pencere başına.
 
 ## test-seti/ biçimi ("Diğer" kategorisi, README'de açıklanır)
+
+> **Güncel biçim K-16'dadır** (1024 örneklik pencere, `vbat_mv` sütunu, `orijin_id`, `orijinler/` referansları).
+> Aşağıdaki ilk taslak tarihsel.
 
 ```
 test-seti/

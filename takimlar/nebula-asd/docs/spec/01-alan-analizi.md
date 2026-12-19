@@ -29,6 +29,16 @@ yöntemlerdir (otokodlayıcı, one-class). Önerimiz:
 - **Bonus (Final'e):** Sağlam veriyle eğitilmiş küçük bir otokodlayıcıyla "bilinmeyen arıza" skoru.
   Eğitimde hiç görülmemiş bir arıza türüne karşı da uyarı vermesi jüriye güçlü bir hikâye.
 
+### Güncelleme (2026-12-19, K-14)
+
+Uçuş verisi, mutlak değerlere bakan bir sınıflandırıcının yeni bir drone'a taşınmadığını gösterdi
+(Drone A → Drone_B: 5 sınıf %43, sağlıklı uçuşun tamamı "arızalı"). Hedef **bakımda motor ve pervane sağlık
+kontrolü** olarak netleşti ve iki katmana ayrıldı:
+
+- **Anomali tespiti (asıl iddia):** drone'un kendi orijinine (sağlıklı kabul edilen başlangıç) göre sapma
+  skoru. Eğitim gerektirmez, her drone'a taşınır, görülmemiş arızayı da yakalar.
+- **Teşhis (denetimli sınıflandırma):** sapma vektöründen hangi motor ve hangi arıza; 1D CNN (TIDL) burada.
+
 ## Jüri açısından neden önemli
 
 - Şartname "model eğitmek puan kazandırır" ve "hızlandırıcı kullanımı değerlendirilir" diyor.

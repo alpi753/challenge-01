@@ -11,10 +11,11 @@ Biçim: Bağlam → Seçenekler → Karar → Gerekçe → Durum (öneri / kabul
 
 ## K-02: IMU örnekleme hızı
 - **Bağlam:** Pervane arızası 1× ve 2× dönüş frekansında görünür; LSM6DSL ODR 1.66 / 3.33 / 6.66 kHz.
-- **Karar:** 3.33 kHz (motor devri ölçülünce kesinleşir).
+- **Karar:** 3.33 kHz (motor devri ölçülünce kesinleşir). **K-13 ile değişti:** uçuşta 3.33 kHz denendi,
+  drone havada kalamadı; veri 1.66 kHz uçuş ayarıyla toplanıyor.
 - **Gerekçe:** ~1.6 kHz'e kadar bant; Wi-Fi yükü ≈ 40 KB/s. Ölçüm (6.66 kHz yakalama, 13 Ara):
   1× ≈ 360–400 Hz, 3× ≈ 1.1–1.2 kHz → 3.33 kHz yeterli, 1.66 kHz değil.
-- **Durum:** kabul, ölçümle doğrulandı (2026-12-18)
+- **Durum:** kabul, ölçümle doğrulandı (2026-12-18); uçuş için K-13 ile değişti (2026-12-18)
 
 ## K-03: MVP sınıf seti
 - **Bağlam:** 2,5 günde 13 sınıflık dengeli veri toplamak gerçekçi değil.
@@ -112,7 +113,8 @@ Biçim: Bağlam → Seçenekler → Karar → Gerekçe → Durum (öneri / kabul
   tezgah kayıtları da aynı ayarla alınır (veri tutarlılığı). İlk uçuşlar akış kapalı/açık karşılaştırmalı,
   kısa ve güvenli alanda; karakutu eğim/titreşim verisiyle karşılaştırılır.
 - **Karar:** (b). Firmware `382594a` (edge-ai), ölçüm betiği `53d1322`.
-- **Durum:** kabul (2026-12-18). K-08'in yerini alır.
+- **Durum:** kabul (2026-12-18). K-08'in yerini alır. **Veri toplamada K-13 ile değişti:** veri profil 0
+  (uçuş ayarı, LPF2 açık) ile toplandı; firmware varsayılanı (profil 1) değişmedi.
 
 ## K-11: Filtre profili deneyi (uçuş verisi için filtre seçimini ölçerek doğrulamak)
 - **Bağlam:** K-10 (b) gerekçeye dayanıyor, ölçüme değil. AN5040 Şekil 2 ve 4: ivme ve jiroskopta FIFO ile
@@ -132,7 +134,7 @@ Biçim: Bağlam → Seçenekler → Karar → Gerekçe → Durum (öneri / kabul
   (K-12 ile değişti: profiller uçuşta da seçilebilir; bu tablo LSM6DSL/V2 içindir.)
 - **Sınır:** Tezgah verisidir; profil seçimi için göstergedir, model uçuş verisiyle eğitilir (G-14).
   Analiz yapay veriyle denendi (ayrışan: doğruluk 0,98–1,00; ayrışmayan: ~0,5), gerçek veriyle değil.
-- **Durum:** deney hazır, sonuç bekleniyor (2026-12-18). Sonuca göre K-10 seçimi teyit edilir ya da değişir.
+- **Durum:** tezgah deneyi yapılmadı; yerine uçuşta profil 4 ve profil 0 denendi (K-13, 2026-12-18).
 
 ## K-12: Uçuş testleri Tafo V1 (MPU6050) ile; akış uçuşu kısıtlamaz
 - **Bağlam:** Uçuş testleri V1 ile yapılacak (2026-12-18, takım kararı). V1: MPU6050 (I2C0), LiteWing
@@ -156,4 +158,125 @@ Biçim: Bağlam → Seçenekler → Karar → Gerekçe → Durum (öneri / kabul
 - **Sonraki:** V1'de `filtre_deneyi.py --imu mpu6050` ile DLPF profilleri karşılaştırılır (K-11 yöntemi);
   uçuş verisi seçilen DLPF ile toplanır. DLPF genişledikçe uçuş kontrolcüsüne daha çok titreşim gider
   (yazılım LPF: jiro 80 Hz, ivme 30 Hz); uçuş davranışı karakutu ile izlenir.
-- **Durum:** kabul (2026-12-18)
+- **Durum:** kabul (2026-12-18). **Uygulamada değişti (2026-12-18/19):** uçuşların hepsi iki Tafo V2
+  (LSM6DSL) drone ile yapıldı (K-15); V1/MPU6050 desteği firmware'de kalıyor, veri setinde yok.
+
+## K-13: Uçuşta IMU ayarı = uçuş ayarının birebir aynısı (profil 0); 3.33 kHz yalnız FIFO beslemeli uçuş yolu ile
+- **Bağlam (ölçüm, 2026-12-18 22:44, V2):** Profil 4 (3.33 kHz, dijital filtre yok) ile uçuşta drone havada
+  kalamadı; jiro salınımı büyüyerek ±2000 dps sınırına dayandı. Akış kayıpsızdı (0 kayıp, 3342 Hz).
+  Neden: gövdede ~920 Hz titreşim (motorlar %7'de bile var). Jiro LPF1 kapalıyken uçuş yolu 1 kHz'te son
+  register değerini okuyor; 920 Hz 60–140 Hz'e katlanıyor ve yazılım 80 Hz LPF'si bunu geçiriyor. Kayıt
+  üzerinde benzetim: yerde %13 PWM'de uçuşun gördüğü sahte jiro 10–31 dps RMS (gerçek < 80 Hz içerik ~2 dps;
+  profil 1 benzeri ayarla ~2–3 dps). Profil 5 de çözmez (yalnız ivme analog filtresini değiştirir).
+- **Seçenekler:** (a) profil 0 (uçuş ayarının birebir aynısı: CTRL1_XL 0x85, CTRL8_XL 0x80, CTRL2_G 0x8C,
+  CTRL4_C 0x0E), (b) profil 1 (K-10 b), (c) uçuş yolunu FIFO'dan besleyip yazılım kenar yumuşatma
+  filtresiyle 1 kHz'e indirmek; akış ham 3.33 kHz kalır.
+- **Karar:** Veri toplama ve model (a) profil 0 ile. (c) takım tarafından onaylandı ama uygulanmadı (T-28).
+- **Gerekçe:** (a) uçuşu hiç değiştirmez; model, sahada her drone'un zaten ürettiği sinyalle çalışır.
+  1P (~305 Hz) ve 2P (~610 Hz) jiro LPF1'den zayıflayarak geçiyor ve arıza imzası ölçülebiliyor (K-14).
+  Sınır: ~833 Hz üstü görünmez; 920 Hz titreşim 1.66 kHz'te ~750 Hz'e katlanmış görünür (ODR sabit kaldıkça tutarlı).
+- **Not:** (c) uygulanırsa akış biçimi değişir; profil 0 ile toplanan veriyle eğitilen model o akışla uyumlu olmaz.
+- **Durum:** kabul (2026-12-18). K-02 (uçuş için) ve K-10 (veri toplama ayarı) bunu esas alır.
+
+## K-14: Hedef: bakımda motor ve pervane sağlık kontrolü; drone başına "orijin" referansı
+- **Bağlam (2026-12-19, takım kararı):** Sağlıklı uçabilen drone'ların kendi halleri birbirinden farklı.
+  Ölçüm: Drone A ile eğitilen model Drone_B'de 5 sınıf %43 doğruluk verdi ve Drone_B'nin sağlıklı uçuşunun
+  her penceresini "m1_bant" saydı (Drone_B sağlıklıyken M2 +6, M1 −7 PWM puanı; Drone A'da M3 +4…+7).
+  Mutlak değerlere bakan modelin yeni bir drone'da çalışması beklenmiyor.
+- **Karar:** Edge-AI sistemi bakım sürecinde motor ve pervane sağlığını denetler. Her drone için uçabilir ve
+  sağlıklı kabul edilen bir **orijin** durumu alınır; sonraki ölçümler buna göre değerlendirilir. Drone,
+  oturum protokolündeki kimliğiyle tanınır (Wi-Fi ağ adının son 6 hanesi). Pervane arızalarının yanında
+  motor arızaları (verim kaybı, eğik mil, yatak, gevşek montaj) da kapsama girer (Final).
+- **Önerilen yapı:** (1) **Anomali skoru:** ölçümün orijinden uzaklığı, orijinin normal salınımına göre
+  (eğitim gerektirmez, her drone'a taşınır, görülmemiş arızayı da yakalar). (2) **Teşhis:** sapma
+  vektöründen motor ve arıza türü (etiketli bant/aşınmış motor verisiyle eğitilir).
+- **İlk sınama (az veri, yön gösterici):** kendi bantsız uçuşuna göre sapma kullanılınca yeni drone'un
+  sağlıklı hali %72–100 doğru "sağlıklı" bulundu (mutlak modelde %0); motor yerelleştirme %34–41'de kaldı
+  (eğitim verisindeki tutarsız bant imzaları ve tek, kısa referans uçuşu).
+- **Koşullar:** orijin birkaç tekrarla alınır (normal salınım bilinmeli); ölçüm koşulları sabit
+  (aynı prosedür, pil aralığı); bakım işleminden (pervane/motor değişimi, lehim) sonra orijin yenilenir;
+  ilk orijin saklanır (yavaş aşınma kaçmasın).
+- **Açık:** Yerde motor motor standart test (PWM basamakları, devir = 1P frekansı) önerildi; önce uçuş verisi
+  toplanacağı için ertelendi (19 Ara, T-31).
+- **Drone kimliği (19 Ara):** isimler gün içinde karıştı; veri Wi-Fi kimliği / IMU ODR parmak iziyle iki karta
+  ayrıldı (554619, 544799; S-5). Değerlendirme ve orijin drone kimliğine göre yapılır.
+- **Genişletilmiş veri (19 Ara 16.05–17.30, pervane değişimi + manevra + farklı pil):** 52 uçuş, 4457 pencere.
+  Drone dışı (bir drone dışarıda) 5 sınıf macro-F1: mutlak 0,09–0,22 (sağlıklıda yanlış alarm ~%100); drone
+  orijinine göre 0,23–0,47 (yanlış alarm %12–28). Aynı drone içinde uçuş dışı 0,42–0,53. Eğitimsiz kural
+  "orijine göre PWM'i en çok artan motor = arızalı motor": 23/35 uçuş doğru (%66; şans %25). Hatalar çoğunlukla
+  pervane değişiminden sonra orijin yenilenmeden yapılan uçuşlarda (M2+M4 / M1+M3 çapraz yaw deseni).
+- **Durum:** kabul (2026-12-19). 01 ve G-14 bunu esas alır.
+
+## K-15: Veri toplama aracı ve kayıt içeriği
+- **Bağlam:** Uçuş verisi O1'deki `alici.py`/`kaydet.py` yerine PC'de `Ucus_Kontrol_Yazilim/Python-Scripts/
+  ucus_imu_kayit.py` (edge-ai dalı) ile toplandı. Paket biçimi aynı (v1).
+- **Kayıt içeriği:** ham paketler (.bin, çökmeye dayanıklı), .csv/.npz (t_s, örnek no, ham ve ölçekli ivme/jiro,
+  4×PWM %, pil gerilimi `vbat_v`), .json özet. Pil gerilimi ve 50 Hz uçuş telemetrisi (tutum, istenen değer,
+  gaz komutu, PID çıktıları) izleyici aboneliğinden (`OBSERVE 0x06`, kilit almaz, firmware değişikliği yok);
+  iki drone saati PC varış anıyla hizalanır (test: < 10 ms). Drone kimliği PC'nin Wi-Fi ağ adından
+  (tüm drone'lar aynı IP'yi kullanır).
+- **Etiket:** şimdilik dosya adında (`bantsiz`, `m1_bantli`…, `Dron_B-` öneki). G-12 biçimine (kayit.json:
+  motor, ariza, duzenek) dönüştürme T-06'da yapılır.
+- **Durum:** kabul (2026-12-19)
+
+## K-16: Pencere, orijin referansı, ayrım ve test-seti/ biçimi (T-06)
+- **Pencere:** 1024 örnek (1.66 kHz'te ~0,61 s), %50 örtüşme; yalnız uçuşta (4 motor ort. PWM > %35), kalkıştan
+  2 s sonra, inişten 1 s önce; örnek kaybı ya da akış parçası değişimi olan pencere atılır.
+- **Frekans ekseni:** drone'ların ODR'si farklı (1652 / 1671 Hz) → spektrum sabit Hz ızgarasına çevrilir
+  (`src/onisleme.py`: 0–820 Hz, 256 nokta; Welch 512 örnek). Bantlar: 1P 250–360, 2P 500–720, geniş 40–250 Hz.
+- **Orijin eşlemesi (K-14):** drone başına her bantsız uçuş yeni orijin; bantlı uçuş önceki son orijine bağlanır.
+  Takım kararları: art arda aynı pervaneyle bantsızlar tek orijin (16:05+16:08, 16:37+16:47); önünde orijin
+  olmayan bantlı uçuşlar sonraki orijine (544799 11:53–12:04 → 12:08). `training/veri_hazirla.py` içinde yazılı.
+- **Referans:** orijin uçuşunun geçerli pencerelerinin ilk yarısı referans, kalanı `saglam` örnek. Aynı pencere
+  hem referans hem test örneği olmaz.
+- **Ayrım:** her drone'un dört motoru da içeren **en son** orijin grubu test (kural sonuçlara bakılmadan seçildi;
+  "gelecekteki bakım"ı temsil eder): 554619 17:03 grubu (9 uçuş), 544799 12:08 grubu (5 uçuş). Kalan 28 uçuş eğitim.
+  Eğitim ve test aynı drone'lardan ama farklı oturum/pervane setinden. Drone dışı sonuç ayrıca raporlanır (G-25).
+- **test-seti/ ("Diğer"):** `ornekler/ornek_NNN.csv` (1024 satır: `ax,ay,az,gx,gy,gz` ham LSB IMU çip ekseni,
+  `pwm1..pwm4` 0–65535, `vbat_mv`), `etiketler.csv` (`dosya_adi,sinif,orijin_id,fs_hz`), `orijinler.csv`
+  (`orijin_id,drone_id,fs_hz,referans_sayisi`), `orijinler/<orijin_id>/r_NN.csv` (aynı biçimde referans pencereler,
+  orijin başına 16). Sınıf başına 60 → 300 örnek, ~19 MB. Model bir örneği kendi orijininin referansına göre
+  değerlendirir.
+- **Sınır:** 544799 test grubunun M2 uçuşu 3 pencere verdi (12 s, %5 kayıp) → test M2 örnekleri 59/60 554619'dan.
+  544799 eğitiminde M2 ve M3 yok.
+- **Durum:** kabul (2026-12-19). T-06 çıktısı: 5724 pencere (ölçüm 4938, referans 786).
+
+## K-17: Baseline modeller ve teslimdeki model seçimi (T-07)
+- **Adaylar** (orijine göre öznitelikler, `src/onisleme.py`): (1) **kural**: orijine göre PWM'i en çok artan motor
+  arızalı, en büyük artış eşiğin altındaysa saglam (tek eşik, eğitimle seçilir); (2) **karar ağacı** (spec'teki
+  baseline, derinlik CV ile); (3) **lojistik regresyon** (PWM sapmaları + 1P + 2P, 16 sütun).
+- **Seçim:** yalnız eğitim verisinde, orijin grubu dışarıda CV; test-seti seçimde kullanılmadı.
+  CV macro-F1: kural 0,509, ağaç 0,345–0,427 (derinlik 3 en iyi), **lojistik 0,531 → seçildi**.
+- **Test (K-16, tüm test pencereleri 1661):** lojistik macro-F1 0,598, yanlış alarm %22, motor yerelleştirme %64;
+  kural 0,569 / %29 / %72; ağaç 0,314 / %100 (sağlamın hepsine alarm; oturumdan oturuma titreşim kaymasını arıza sanıyor).
+- **test-seti/ (300 örnek, `degerlendir.sh`):** lojistik **macro-F1 0,622**, accuracy 0,63, arıza var/yok 0,85,
+  yanlış alarm %22, motor yerelleştirme %69; kural 0,611; ağaç 0,305. Fark (0,598 → 0,622): test-seti orijin
+  referansı 16 pencereden, eğitim/rapor tüm referans pencerelerinden.
+- **Drone dışı (G-25):** kural 0,49 / 0,52; lojistik 0,40 / 0,40; ağaç 0,30 / 0,18. Başka drone'a taşımada eğitimsiz
+  kural daha sağlam; öğrenilen model eğitimdeki drone'lara uyuyor.
+- **Kartta:** modeller düz JSON (`model/baseline.json`), çıkarım yalnız numpy (`src/tahmin.py`). Gecikme (ön işleme +
+  çıkarım, pencere başına) PC'de ~0,4 ms; O1'de T-13'te ölçülecek.
+- **Not:** baseline'lar CPU'da çalışır; TIDL (G-04) ana model (T-08/T-09) ile gelir.
+- **Düzeltme (19 Ara, takım):** "kural" öğrenen bir model değil (elle yazılmış mantık + tek eşik); teslim adayı
+  olamaz. README'de yalnız eğitimsiz karşılaştırma tabanı olarak raporlanır. Teslim adayları: lojistik ve CNN (K-18).
+- **Durum:** kabul (2026-12-19)
+
+## K-18: Ana model: geniş + derin 1D CNN, lojistikle sıcak başlangıç (T-08)
+- **Bağlam:** PyTorch bu ortamda kurulamadı → CNN numpy ile yazıldı (`training/cnn.py`: ileri/geri geçiş, Adam);
+  geri yayılım sayısal türevle doğrulandı (göreli hata ~1e-8), ONNX çıktısı numpy ile aynı (fark < 1e-6).
+- **Girişler:** `spektrum` 1×6×1×256 (orijine göre log-PSD farkı, kanal başına standardize), `oznitelik` 1×16
+  (orijine göre PWM sapması + 1P + 2P; lojistiğin girdisi, standardize). Çıkış `logits` 1×5.
+- **Ağ:** derin yol Conv(1×7,16)–ReLU–MaxPool–Conv(1×5,32)–ReLU–MaxPool–Conv(1×3,32)–ReLU–GAP–Concat(oznitelik)–
+  Gemm(48→32)–ReLU–Gemm(32→5); geniş yol MatMul(oznitelik 16→5); logits = derin + geniş. ONNX opset 11, 34 KB.
+- **Denemeler (5 katlı orijin dışı CV, yalnız eğitim):** lojistik 0,530; soğuk başlangıçlı CNN (yalnız derin yol)
+  0,41–0,47; geniş+derin soğuk 0,45–0,48; **geniş yol lojistikle, derin çıkış sıfırla başlatılıp 3 epok ince ayar
+  0,531** (8 epok 0,518). Evrişim katmanları bu veride bant özniteliklerinin ötesinde genellenen bilgi bulamadı;
+  model lojistik düzeyinde kalıyor. README'de açıkça yazılır.
+- **Karar:** Ana model geniş + derin CNN (sıcak başlangıç, 3 epok): CV'de lojistikten kötü değil, eğitilmiş derin
+  model ve evrişim katmanları TIDL'de çalışabilir (G-04). Lojistik ve kural ek metrik olarak raporlanır.
+- **Sonuç:** test (K-16, 1661 pencere) macro-F1 0,604, yanlış alarm %22; test-seti/ (300) **0,619** (lojistik 0,622),
+  CPU gecikme ~0,66 ms/pencere (PC). Drone dışı (G-25): 0,40 / 0,30.
+- **TIDL (T-09):** `training/tidl_derle.py` (TIDLCompilationProvider, 8 bit, kalibrasyon `model/kalibrasyon.npz`,
+  100 pencere) → `model/tidl/`. `src/cnn_cikarim.py` artefakt varsa TIDLExecutionProvider kullanır
+  (`NEBULA_SAGLAYICI=tidl|cpu|otomatik`). Ön işleme (FFT, orijin farkı) CPU'da.
+- **Durum:** kabul (2026-12-19); TIDL derlemesi ve kartta CPU/TIDL karşılaştırması bekleniyor.

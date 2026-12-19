@@ -1,0 +1,20 @@
+{
+  "ayar": {
+    "epok": 3,
+    "grup": 64,
+    "oran": 0.0005,
+    "agirlik_cezasi": 0.0001,
+    "dropout": 0.5,
+    "kaydirma": 3,
+    "gurultu": 0.05,
+    "tohum": 0
+  },
+  "test (K-16)": {
+    "macro_f1": 0.604,
+    "accuracy": 0.577,
+    "ariza_var_yok_accuracy": 0.85,
+    "yanlis_alarm_orani": 0.218,
+    "motor_yerellestirme": 0.639
+  },
+  "onnx_numpy_fark": 2.384185791015625e-07
+}

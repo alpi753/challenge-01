@@ -1,0 +1,82 @@
+{
+  "cv": {
+    "kural": 0.509,
+    "agac_d2": 0.345,
+    "agac_d3": 0.427,
+    "agac_d4": 0.407,
+    "agac_d6": 0.399,
+    "lojistik": 0.531
+  },
+  "secili": "lojistik",
+  "test (K-16)": {
+    "kural": {
+      "macro_f1": 0.569,
+      "accuracy": 0.61,
+      "ariza_var_yok_accuracy": 0.816,
+      "yanlis_alarm_orani": 0.294,
+      "motor_yerellestirme": 0.719
+    },
+    "agac": {
+      "macro_f1": 0.314,
+      "accuracy": 0.337,
+      "ariza_var_yok_accuracy": 0.881,
+      "yanlis_alarm_orani": 1.0,
+      "motor_yerellestirme": 0.383
+    },
+    "lojistik": {
+      "macro_f1": 0.598,
+      "accuracy": 0.571,
+      "ariza_var_yok_accuracy": 0.842,
+      "yanlis_alarm_orani": 0.218,
+      "motor_yerellestirme": 0.638
+    }
+  },
+  "drone dışı (G-25)": {
+    "544799 test": {
+      "kural": {
+        "macro_f1": 0.489,
+        "accuracy": 0.506,
+        "ariza_var_yok_accuracy": 0.823,
+        "yanlis_alarm_orani": 0.416,
+        "motor_yerellestirme": 0.508
+      },
+      "agac": {
+        "macro_f1": 0.299,
+        "accuracy": 0.29,
+        "ariza_var_yok_accuracy": 0.318,
+        "yanlis_alarm_orani": 0.409,
+        "motor_yerellestirme": 0.793
+      },
+      "lojistik": {
+        "macro_f1": 0.398,
+        "accuracy": 0.433,
+        "ariza_var_yok_accuracy": 0.547,
+        "yanlis_alarm_orani": 0.174,
+        "motor_yerellestirme": 0.612
+      }
+    },
+    "554619 test": {
+      "kural": {
+        "macro_f1": 0.524,
+        "accuracy": 0.523,
+        "ariza_var_yok_accuracy": 0.633,
+        "yanlis_alarm_orani": 0.416,
+        "motor_yerellestirme": 0.78
+      },
+      "agac": {
+        "macro_f1": 0.181,
+        "accuracy": 0.262,
+        "ariza_var_yok_accuracy": 0.496,
+        "yanlis_alarm_orani": 0.308,
+        "motor_yerellestirme": 0.315
+      },
+      "lojistik": {
+        "macro_f1": 0.403,
+        "accuracy": 0.395,
+        "ariza_var_yok_accuracy": 0.568,
+        "yanlis_alarm_orani": 0.419,
+        "motor_yerellestirme": 0.605
+      }
+    }
+  }
+}
