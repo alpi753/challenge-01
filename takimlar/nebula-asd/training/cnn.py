@@ -269,6 +269,9 @@ def onnx_yaz(P, yol):
                           [helper.make_tensor_value_info("logits", TensorProto.FLOAT, [1, 5])], init)
     m = helper.make_model(g, opset_imports=[helper.make_opsetid("", 11)], producer_name="nebula-asd")
     m.ir_version = 7
+    # Ara tensör boyutlarını grafiğe yaz: TIDL derleyicisi boyutu bilinmeyen katmanı kabul etmez
+    # ("Unknown input dimension"; 19 Ara ilk derlemede 15 düğümün hepsi CPU'ya düştü).
+    m = onnx.shape_inference.infer_shapes(m, strict_mode=True)
     onnx.checker.check_model(m)
     onnx.save(m, yol)
 
@@ -355,6 +358,9 @@ def main():
     sec = np.concatenate([rng.choice(np.flatnonzero(E & (y == c)), 20, replace=False) for c in range(n)])
     np.savez_compressed(KOK / "model" / "kalibrasyon.npz", spektrum=Dn[sec][:, :, None, :], oznitelik=Pw[sec])
     (KOK / "training" / "cnn_rapor.json").write_text(json.dumps(rapor, ensure_ascii=False, indent=2), encoding="utf-8")
+    from onnx_bol import bol, dogrula    # TIDL için omurga / baş bölmesi (T-09)
+    bol()
+    print(f"Omurga + CPU başı ile tam model farkı: {dogrula():.2e}")
     print("Yazıldı: model/cnn.onnx, model/cnn.json, training/cnn_rapor.json, model/kalibrasyon.npz")
 
 

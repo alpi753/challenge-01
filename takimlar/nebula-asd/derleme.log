@@ -1,0 +1,387 @@
+tidl_tools_path                                 = /home/root/tools/AM67A/tidl_tools 
+artifacts_folder                                = /home/root/challenge-01/takimlar/nebula-asd/model/tidl 
+tidl_tensor_bits                                = 8 
+debug_level                                     = 2 
+num_tidl_subgraphs                              = 16 
+num_tidl_subgraph_max_node                      = 0 
+enable_rt_multi_subgraph_support                = 0 
+tidl_denylist                                   = 
+tidl_denylist_layer_name                        = 
+tidl_denylist_layer_type                        = 
+tidl_allowlist_layer_name                       = 
+model_type                                      =  
+tidl_calibration_accuracy_level                 = 64 
+tidl_calibration_options:num_frames_calibration = 5 
+tidl_calibration_options:bias_calibration_iterations = 1 
+mixed_precision_factor = -1.000000 
+model_group_id = 0 
+power_of_2_quantization                         = 2 
+ONNX QDQ Enabled                                = 0 
+enable_high_resolution_optimization             = 0 
+pre_batchnorm_fold                              = 1 
+add_data_convert_ops                            = 0 
+output_feature_16bit_names_list                 =  
+m_params_16bit_names_list                       =  
+m_single_core_layers_names_list                 =  
+m_spatial_split_layers_names_list               =  
+m_channel_split_layers_names_list               =  
+Inference mode                                  = 0 
+Number of cores                                 = 1 
+reserved_compile_constraints_flag               = 1601 
+partial_init_during_compile                     = 0 
+packetize_mode                                  = 0 
+enable_tfr_optimization                         = 0 
+ti_internal_reserved_1                          = 
+
+[35;1m========================= [Model Compilation Started] =========================
+
+[0mModel compilation will perform the following stages:
+1. Parsing
+2. Graph Optimization
+3. Quantization & Calibration
+4. Memory Planning
+
+[35;1m============================== [Version Summary] ==============================
+
+[0m-------------------------------------------------------------------------------
+|          TIDL Tools Version          |              [32;1m11_00_06_00[0m             |
+-------------------------------------------------------------------------------
+|         C7x Firmware Version         |              [32;1m11_00_00_00[0m             |
+-------------------------------------------------------------------------------
+|            Runtime Version           |                [32;1m1.15.0[0m                |
+-------------------------------------------------------------------------------
+|          Model Opset Version         |                  [32;1m11[0m                  |
+-------------------------------------------------------------------------------
+
+[35;1m============================== [Parsing Started] ==============================
+
+[0m[33m[TIDL Import] [PARSER] WARNING: Network not identified as Object Detection network : (1) Ignore if network is not Object Detection network (2) If network is Object Detection network, please specify "model_type":"OD" as part of OSRT compilation options[0m
+[TIDL Import] [PARSER] SUPPORTED: Layers type supported by TIDL --- layer type - Conv,  Node name -  -- [tidl_onnxRtImport_core.cpp, 624]
+[TIDL Import] [PARSER] SUPPORTED: Layers type supported by TIDL --- layer type - Relu,  Node name -  -- [tidl_onnxRtImport_core.cpp, 624]
+[TIDL Import] [PARSER] SUPPORTED: Layers type supported by TIDL --- layer type - MaxPool,  Node name -  -- [tidl_onnxRtImport_core.cpp, 624]
+[TIDL Import] [PARSER] SUPPORTED: Layers type supported by TIDL --- layer type - Conv,  Node name -  -- [tidl_onnxRtImport_core.cpp, 624]
+[TIDL Import] [PARSER] SUPPORTED: Layers type supported by TIDL --- layer type - Relu,  Node name -  -- [tidl_onnxRtImport_core.cpp, 624]
+[TIDL Import] [PARSER] SUPPORTED: Layers type supported by TIDL --- layer type - MaxPool,  Node name -  -- [tidl_onnxRtImport_core.cpKalibrasyon: 5 pencere, 1 yineleme (bu küçük modelde birkaç dakikayı geçmemeli)
+p, 624]
+[TIDL Import] [PARSER] SUPPORTED: Layers type supported by TIDL --- layer type - Conv,  Node name -  -- [tidl_onnxRtImport_core.cpp, 624]
+[TIDL Import] [PARSER] SUPPORTED: Layers type supported by TIDL --- layer type - Relu,  Node name -  -- [tidl_onnxRtImport_core.cpp, 624]
+[TIDL Import] [PARSER] SUPPORTED: Layers type supported by TIDL --- layer type - GlobalAveragePool,  Node name -  -- [tidl_onnxRtImport_core.cpp, 624]
+
+------------------------- Subgraph Information Summary -------------------------
+-------------------------------------------------------------------------------
+|          Core           |      No. of Nodes       |   Number of Subgraphs   |
+-------------------------------------------------------------------------------
+| C7x                     |                       9 |                       1 |
+| CPU                     |                       0 |                       x |
+-------------------------------------------------------------------------------
+Running Runtimes GraphViz - /home/root/tools/AM67A/tidl_tools/tidl_graphVisualiser_runtimes.out /home/root/challenge-01/takimlar/nebula-asd/model/tidl/allowedNode.txt /home/root/challenge-01/takimlar/nebula-asd/model/tidl/tempDir/graphvizInfo.txt /home/root/challenge-01/takimlar/nebula-asd/model/tidl/tempDir/runtimes_visualization.svg 
+[35;1m============================= [Parsing Completed] =============================
+
+[0mTIDL_createStateImportFunc Started:
+Compute on node : TIDLExecutionProvider_TIDL_0_0
+  0,            Conv, 3, 1, spektrum, c1
+  1,            Relu, 1, 1, c1, r1
+  2,         MaxPool, 1, 1, r1, p1
+  3,            Conv, 3, 1, p1, c2
+  4,            Relu, 1, 1, c2, r2
+  5,         MaxPool, 1, 1, r2, p2
+  6,            Conv, 3, 1, p2, c3
+  7,            Relu, 1, 1, c3, r3
+  8, GlobalAveragePool, 1, 1, r3, g
+
+Input tensor name -  spektrum 
+Output tensor name - g 
+In TIDL_onnxRtImportInit subgraph_name=subgraph_0
+Layer 0, subgraph id subgraph_0, name=g
+Layer 1, subgraph id subgraph_0, name=spektrum
+[35;1m==================== [Optimization for subgraph_0 Started] ====================
+
+[0mIn TIDL_runtimesOptimizeNet: LayerIndex = 11, dataIndex = 10 
+----------------------------- Optimization Summary -----------------------------
+--------------------------------------------------------------------------------
+|         Layer         | Nodes before optimization | Nodes after optimization |
+--------------------------------------------------------------------------------
+| TIDL_ReLULayer        |                         3 |                        [32;1m0[0m |
+| TIDL_ConvolutionLayer |                         3 |                        3 |
+| TIDL_PoolingLayer     |                         3 |                        3 |
+--------------------------------------------------------------------------------
+
+Total nodes in subgraph: 8
+
+[35;1m=================== [Optimization for subgraph_0 Completed] ===================
+
+[0mIn TIDL_runtimesPostProcessNet 
+************ in TIDL_subgraphRtCreate ************ 
+ The soft limit is 10240
+The hard limit is 10240
+MEM: Init ... !!!
+MEM: Init ... Done !!!
+ 0.0s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+ 0.3s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+ 0.3s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+ 0.89s:  VX_ZONE_INFO: [ownAddTargetKernelInternal:189] registered kernel vx_tutorial_graph.phase_rgb on target DSP_C7-1
+ 0.101s:  VX_ZONE_INFO: [ownAddTargetKernelInternal:189] registered kernel vx_tutorial_graph.phase_rgb on target DSP_C7-2
+ 0.599s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+ 0.618s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+ 0.634s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+ 0.651s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+ 0.667s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-1 
+ 0.682s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-1_PRI_2 
+ 0.695s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-1_PRI_3 
+ 0.735s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-1_PRI_4 
+ 0.757s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-1_PRI_5 
+ 0.775s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-1_PRI_6 
+ 0.791s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-1_PRI_7 
+ 0.810s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-1_PRI_8 
+ 0.829s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-2 
+ 0.847s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-2_PRI_2 
+ 0.861s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-2_PRI_3 
+ 0.876s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-2_PRI_4 
+ 0.900s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-2_PRI_5 
+ 0.916s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-2_PRI_6 
+ 0.930s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-2_PRI_7 
+ 0.966s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-2_PRI_8 
+ 0.984s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MCU2-0 
+ 0.999s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target VPAC_LDC1 
+ 0.1014s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target VPAC_MSC1 
+ 0.1048s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target VPAC_MSC2 
+ 0.1062s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target VPAC_VISS1 
+ 0.1079s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target CAPTURE1 
+ 0.1096s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target CAPTURE2 
+ 0.1114s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target CAPTURE3 
+ 0.1129s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target CAPTURE4 
+ 0.1143s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DISPLAY1 
+ 0.1157s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DISPLAY2 
+ 0.1172s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target CSITX 
+ 0.1185s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target CSITX2 
+ 0.1198s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DMPAC_SDE 
+ 0.1211s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DMPAC_DOF 
+ 0.1227s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target VPAC_FC 
+ 0.1256s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MCU1-0 
+ 0.1257s:  VX_ZONE_INFO: [tivxInit:152] Initialization Done !!!
+ 0.1258s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+
+--------------------------------------------
+TIDL Memory size requiement (record wise):
+MemRecNum   , Space               , Attribute   , Alignment   , Size(KBytes), BasePtr     
+0           , DDR Cacheable       , Persistent  ,  128, 19.41   , 0x00000000
+1           , DDR Cacheable       , Persistent  ,  128, 0.66    , 0x00000000
+2           , DDR Cacheable       , Scratch     ,  128, 16.00   , 0x00000000
+3           , DDR Cacheable       , Scratch     ,  128, 4.00    , 0x00000000
+4           , DDR Cacheable       , Scratch     ,  128, 56.00   , 0x00000000
+5           , DDR Cacheable       , Persistent  ,  128, 258.50  , 0x00000000
+6           , DDR Cacheable       , Scratch     ,  128, 50.25   , 0x00000000
+7           , DDR Cacheable       , Scratch     ,  128, 0.12    , 0x00000000
+8           , DDR Cacheable       , Scratch     ,  128, 24.50   , 0x00000000
+9           , DDR Cacheable       , Scratch     ,  128, 35.50   , 0x00000000
+10          , DDR Cacheable       , Persistent  ,  128, 302.94  , 0x00000000
+11          , DDR Cacheable       , Scratch     ,  128, 4096.25 , 0x00000000
+12          , DDR Cacheable       , Persistent  ,  128, 0.12    , 0x00000000
+13          , DDR Cacheable       , Persistent  ,  128, 12247.42, 0x00000000
+14          , DDR Cacheable       , Persistent  ,  128, 0.00    , 0x00000000
+15          , DDR Cacheable       , Persistent  ,  128, 0.12    , 0x00000000
+--------------------------------------------
+Total memory size requirement (space wise):
+Mem Space , Size(KBytes)
+DDR Cacheable, 17111.80
+--------------------------------------------
+NOTE: Memory requirement in host emulation can be different from the same on EVM
+      To get the actual TIDL memory requirement make sure to run on EVM with 
+      debugTraceLevel = 2
+
+--------------------------------------------
+TIDL init call from ivision API 
+
+--------------------------------------------
+TIDL Memory size requiement (record wise):
+MemRecNum   , Space               , Attribute   , Alignment   , Size(KBytes), BasePtr     
+0           , DDR Cacheable       , Persistent  ,  128, 19.41   , 0x8d66b000
+1           , DDR Cacheable       , Persistent  ,  128, 0.66    , 0x8de99000
+2           , DDR Cacheable       , Scratch     ,  128, 16.00   , 0x8d667000
+3           , DDR Cacheable       , Scratch     ,  128, 4.00    , 0x8d666000
+4           , DDR Cacheable       , Scratch     ,  128, 56.00   , 0x89202000
+5           , DDR Cacheable       , Persistent  ,  128, 258.50  , 0x7c446000
+6           , DDR Cacheable       , Scratch     ,  128, 50.25   , 0x8380d000
+7           , DDR Cacheable       , Scratch     ,  128, 0.12    , 0x8b48e000
+8           , DDR Cacheable       , Scratch     ,  128, 24.50   , 0x83806000
+9           , DDR Cacheable       , Scratch     ,  128, 35.50   , 0x80e13000
+10          , DDR Cacheable       , Persistent  ,  128, 302.94  , 0x79ab2000
+11          , DDR Cacheable       , Scratch     ,  128, 4096.25 , 0x23411000
+12          , DDR Cacheable       , Persistent  ,  128, 0.12    , 0x8b48d000
+13          , DDR Cacheable       , Persistent  ,  128, 12247.42, 0x2281b000
+14          , DDR Cacheable       , Persistent  ,  128, 0.00    , 0x8ae40000
+15          , DDR Cacheable       , Persistent  ,  128, 0.12    , 0x8ae3f000
+--------------------------------------------
+Total memory size requirement (space wise):
+Mem Space , Size(KBytes)
+DDR Cacheable, 17111.80
+--------------------------------------------
+NOTE: Memory requirement in host emulation can be different from the same on EVM
+      To get the actual TIDL memory requirement make sure to run on EVM with 
+      debugTraceLevel = 2
+
+--------------------------------------------
+Alg Init for Layer # -    1
+Alg Init for Layer # -    2
+Alg Init for Layer # -    3
+Alg Init for Layer # -    4
+Alg Init for Layer # -    5
+Alg Init for Layer # -    6
+************ TIDL_subgraphRtCreate done ************ 
+ [35;1m============= [Quantization & Calibration for subgraph_0 Started] =============
+
+[0m*******   In TIDL_subgraphRtInvoke  ******** 
+TIDL_process is started with handle : 0x72a98d66b000 
+TIDL_activate is called with handle : 0x72a98d66b000 - Copying handle of size 19872 from 0x72a98d66b000 to 0x72a989202080 
+Core 0 Alg Process for Layer # -    0, layer type 0
+Core 0 Alg Process for Layer # -    1, layer type 1
+Processing Layer # -    1
+Core 0 End of Layer # -    1 with outPtrs[0] = 0x72a98380d000
+Core 0 Alg Process for Layer # -    2, layer type 2
+Processing Layer # -    2
+Core 0 End of Layer # -    2 with outPtrs[0] = 0x72a983811080
+Core 0 Alg Process for Layer # -    3, layer type 1
+Processing Layer # -    3
+Core 0 End of Layer # -    3 with outPtrs[0] = 0x72a98380d000
+Core 0 Alg Process for Layer # -    4, layer type 2
+Processing Layer # -    4
+Core 0 End of Layer # -    4 with outPtrs[0] = 0x72a983815280
+Core 0 Alg Process for Layer # -    5, layer type 1
+Processing Layer # -    5
+Core 0 End of Layer # -    5 with outPtrs[0] = 0x72a98380d000
+Core 0 Alg Process for Layer # -    6, layer type 2
+Processing Layer # -    6
+Core 0 End of Layer # -    6 with outPtrs[0] = 0x72a98deae000
+Core 0 Alg Process for Layer # -    7, layer type 0
+TIDL_process is completed with handle : 0x72a98d66b000 
+ Layer,   Layer Cycles,kernelOnlyCycles, coreLoopCycles,LayerSetupCycles,dmaPipeupCycles, dmaPipeDownCycles, PrefetchCycles,copyKerCoeffCycles,LayerDeinitCycles,LastBlockCycles, paddingTrigger,    paddingWait,LayerWithoutPad,LayerHandleCopy,   BackupCycles,  RestoreCycles,Multic7xContextCopyCycles,
+     1,              0,              0,              0,          pencere 1/5  (1 s)
+      0,              0,                 0,              0,                 0,              0,              0,              0,              0,              0,              0,              0,              0,              0,
+     2,              0,              0,              0,              0,              0,                 0,              0,                 0,              0,              0,              0,              0,              0,              0,              0,              0,              0,
+     3,              0,              0,              0,              0,              0,                 0,              0,                 0,              0,              0,              0,              0,              0,              0,              0,              0,              0,
+     4,              0,              0,              0,              0,              0,                 0,              0,                 0,              0,              0,              0,              0,              0,              0,              0,              0,              0,
+     5,              0,              0,              0,              0,              0,                 0,              0,                 0,              0,              0,              0,              0,              0,              0,              0,              0,              0,
+     6,              0,              0,              0,              0,              0,                 0,              0,                 0,              0,              0,              0,              0,              0,              0,              0,              0,              0,
+ Sum of Layer Cycles 0 
+Sub Graph Stats 13.000000 971.000000 131.000000 
+*******  TIDL_subgraphRtInvoke done  ******** 
+*******   In TIDL_subgraphRtInvoke  ******** 
+TIDL_process is started with handle : 0x72a98d66b000 
+Core 0 Alg Process for Layer # -    0, layer type 0
+Core 0 Alg Process for Layer # -    1, layer type 1
+Processing Layer # -    1
+Core 0 End of Layer # -    1 with outPtrs[0] = 0x72a98380d000
+Core 0 Alg Process for Layer # -    2, layer type 2
+Processing Layer # -    2
+Core 0 End of Layer # -    2 with outPtrs[0] = 0x72a983811080
+Core 0 Alg Process for Layer # -    3, layer type 1
+Processing Layer # -    3
+Core 0 End of Layer # -    3 with outPtrs[0] = 0x72a98380d000
+Core 0 Alg Process for Layer # -    4, layer type 2
+Processing Layer # -    4
+Core 0 End of Layer # -    4 with outPtrs[0] = 0x72a983815280
+Core 0 Alg Process for Layer # -    5, layer type 1
+Processing Layer # -    5
+Core 0 End of Layer # -    5 with outPtrs[0] = 0x72a98380d000
+Core 0 Alg Process for Layer # -    6, layer type 2
+Processing Layer # -    6
+Core 0 End of Layer # -    6 with outPtrs[0] = 0x72a98deae000
+Core 0 Alg Process for Layer # -    7, layer type 0
+TIDL_process is completed with handle : 0x72a98d66b000 
+ Layer,   Layer Cycles,kernelOnlyCycles, coreLoopCycles,LayerSetupCycles,dmaPipeupCycles, dmaPipeDownCycles, PrefetchCycles,copyKerCoeffCycles,LayerDeinitCycles,LastBlockCycles, paddingTrigger,    paddingWait,LayerWithoutPad,LayerHandleCopy,   BackupCycles,  RestoreCycles,Multic7xContextCopyCycles,
+     1,              0,              0,              0,              0,              0,                 0,              0,                 0,              0,              0,              0,              0,              0,              0,              0,              0,              0,
+     2,              0,              0,              0,              0,              0,                 0,              0,                 0,              0,              0,              0,              0,              0,              0,              0,              0,              0,
+     3,              0,              0,              0,              0,              0,                 0,              0,                 0,              0,              0,              0,              0,              0,              0,              0,              0,              0,
+     4,              0,              0,              0,            pencere 2/5  (1 s)
+    0,              0,                 0,              0,                 0,              0,              0,              0,              0,              0,              0,              0,              0,              0,
+     5,              0,              0,              0,              0,              0,                 0,              0,                 0,              0,              0,              0,              0,              0,              0,              0,              0,              0,
+     6,              0,              0,              0,              0,              0,                 0,              0,                 0,              0,              0,              0,              0,              0,              0,              0,              0,              0,
+ Sum of Layer Cycles 0 
+Sub Graph Stats 6.000000 950.000000 154.000000 
+*******  TIDL_subgraphRtInvoke done  ******** 
+*******   In TIDL_subgraphRtInvoke  ******** 
+TIDL_process is started with handle : 0x72a98d66b000 
+Core 0 Alg Process for Layer # -    0, layer type 0
+Core 0 Alg Process for Layer # -    1, layer type 1
+Processing Layer # -    1
+Core 0 End of Layer # -    1 with outPtrs[0] = 0x72a98380d000
+Core 0 Alg Process for Layer # -    2, layer type 2
+Processing Layer # -    2
+Core 0 End of Layer # -    2 with outPtrs[0] = 0x72a983811080
+Core 0 Alg Process for Layer # -    3, layer type 1
+Processing Layer # -    3
+Core 0 End of Layer # -    3 with outPtrs[0] = 0x72a98380d000
+Core 0 Alg Process for Layer # -    4, layer type 2
+Processing Layer # -    4
+Core 0 End of Layer # -    4 with outPtrs[0] = 0x72a983815280
+Core 0 Alg Process for Layer # -    5, layer type 1
+Processing Layer # -    5
+Core 0 End of Layer # -    5 with outPtrs[0] = 0x72a98380d000
+Core 0 Alg Process for Layer # -    6, layer type 2
+Processing Layer # -    6
+Core 0 End of Layer # -    6 with outPtrs[0] = 0x72a98deae000
+Core 0 Alg Process for Layer # -    7, layer type 0
+TIDL_process is completed with handle : 0x72a98d66b000 
+ Layer,   Layer Cycles,kernelOnlyCycles, coreLoopCycles,LayerSetupCycles,dmaPipeupCycles, dmaPipeDownCycles, PrefetchCycles,copyKerCoeffCycles,LayerDeinitCycles,LastBlockCycles, paddingTrigger,    paddingWait,LayerWithoutPad,LayerHandleCopy,   BackupCycles,  RestoreCycles,Multic7xContextCopyCycles,
+     1,              0,              0,              0,              0,              0,                 0,              0,                 0,              0,              0,              0,              0,              0,              0,              0,              0,              0,
+     2,              0,              0,              0,              0,              0,                 0,              0,                 0,              0,              0,              0,              0,              0,              0,              0,              0,              0,
+     3,              0,              0,              0,              0,              0,                 0,              0,                 0,              0,              0,              0,              0,              0,              0,              0,              0,              0,
+     4,              0,              0,              0,              0,              0,                 0,              0,                 0,              0,              0,              0,              0,              0,              0,              0,              0,              0,
+     5,              0,              0,              0,              0,              0,                 0,              0,                 0,              0,              0,              0,              0,              0,              0,              0,              0,              0,
+     6,              0,              0,              0,              0,              0,                 0,              0,                 0,              0,              0,              0,              0,              0,              0,              0,              0,              0,
+ Sum of Layer Cycles 0 
+Sub Graph Stats 9.000000 969.000000 3592.000  pencere 3/5  (1 s)
+  pencere 4/5  (1 s)
+000 
+*******  TIDL_subgraphRtInvoke done  ******** 
+*******   In TIDL_subgraphRtInvoke  ******** 
+TIDL_process is started with handle : 0x72a98d66b000 
+Core 0 Alg Process for Layer # -    0, layer type 0
+Core 0 Alg Process for Layer # -    1, layer type 1
+Processing Layer # -    1
+Core 0 End of Layer # -    1 with outPtrs[0] = 0x72a98380d000
+Core 0 Alg Process for Layer # -    2, layer type 2
+Processing Layer # -    2
+Core 0 End of Layer # -    2 with outPtrs[0] = 0x72a983811080
+Core 0 Alg Process for Layer # -    3, layer type 1
+Processing Layer # -    3
+Core 0 End of Layer # -    3 with outPtrs[0] = 0x72a98380d000
+Core 0 Alg Process for Layer # -    4, layer type 2
+Processing Layer # -    4
+Core 0 End of Layer # -    4 with outPtrs[0] = 0x72a983815280
+Core 0 Alg Process for Layer # -    5, layer type 1
+Processing Layer # -    5
+Core 0 End of Layer # -    5 with outPtrs[0] = 0x72a98380d000
+Core 0 Alg Process for Layer # -    6, layer type 2
+Processing Layer # -    6
+Core 0 End of Layer # -    6 with outPtrs[0] = 0x72a98deae000
+Core 0 Alg Process for Layer # -    7, layer type 0
+TIDL_process is completed with handle : 0x72a98d66b000 
+ Layer,   Layer Cycles,kernelOnlyCycles, coreLoopCycles,LayerSetupCycles,dmaPipeupCycles, dmaPipeDownCycles, PrefetchCycles,copyKerCoeffCycles,LayerDeinitCycles,LastBlockCycles, paddingTrigger,    paddingWait,LayerWithoutPad,LayerHandleCopy,   BackupCycles,  RestoreCycles,Multic7xContextCopyCycles,
+     1,              0,              0,              0,              0,              0,                 0,              0,                 0,              0,              0,              0,              0,              0,              0,              0,              0,              0,
+     2,              0,              0,              0,              0,              0,                 0,              0,                 0,              0,              0,              0,              0,              0,              0,              0,              0,              0,
+     3,              0,              0,              0,              0,              0,                 0,              0,                 0,              0,              0,              0,              0,              0,              0,              0,              0,              0,
+     4,              0,              0,              0,              0,              0,                 0,              0,                 0,              0,              0,              0,              0,              0,              0,              0,              0,              0,
+     5,              0,              0,              0,              0,              0,                 0,              0,                 0,              0,              0,              0,              0,              0,              0,              0,              0,              0,
+     6,              0,              0,              0,              0,              0,                 0,              0,                 0,              0,              0,              0,              0,              0,              0,              0,              0,              0,
+ Sum of Layer Cycles 0 
+Sub Graph Stats 4.000000 999.000000 92.000000 
+*******  TIDL_subgraphRtInvoke done  ******** 
+*******   In TIDL_subgraphRtInvoke  ******** 
+TIDL_process is started with handle : 0x72a98d66b000 
+Core 0 Alg Process for Layer # -    0, layer type 0
+Core 0 Alg Process for Layer # -    1, layer type 1
+Processing Layer # -    1
+Core 0 End of Layer # -    1 with outPtrs[0] = 0x72a98380d000
+Core 0 Alg Process for Layer # -    2, layer type 2
+Processing Layer # -    2
+Core 0 End of Layer # -    2 with outPtrs[0] = 0x72a983811080
+Core 0 Alg Process for Layer # -    3, layer type 1
+Processing Layer # -    3
+Core 0 End of Layer # -    3 with outPtrs[0] = 0x72a98380d000
+Core 0 Alg Process for Layer # -    4, layer type 2
+Processing Layer # -    4
+Core 0 End of Layer # -    4 with outPtrs[0] = 0x72a983815280
+Core 0 Alg Process for Layer # -    5, layer type 1
+Processing Layer # -    5
+Core 0 End of Layer 
