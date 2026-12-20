@@ -1,2 +1,8 @@
 # Eğitim pencereleri (training/veri_hazirla.py) repoya girmez (training/README.md)
 training/veri/
+tools/
+orijinler/
+kare_test*
+derleme.log
+tidl_ortam_testi.py
+model/tidl*/
